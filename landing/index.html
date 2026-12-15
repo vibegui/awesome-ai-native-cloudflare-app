@@ -270,6 +270,13 @@ td.win { color: var(--orange-glow); font-weight: 700; }
 .copy { font: inherit; color: var(--ink); background: var(--orange); border: 0; padding: 5px 12px; cursor: pointer; font-weight: 600; }
 .copy:hover { background: var(--white); }
 
+/* not a developer: compact paper band between the skills night and the closing drench */
+.nodev { padding-block: clamp(48px, 6vw, 80px); }
+.nodev-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(20px, 4vw, 56px); align-items: center; background: var(--white); border: 1px solid var(--line); border-left: 6px solid var(--orange); padding: clamp(24px, 3.4vw, 44px); }
+.nodev-card h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3rem); max-width: 20ch; }
+.nodev-card p { color: var(--muted); max-width: 62ch; margin-top: 12px; }
+@media (max-width: 760px) { .nodev-card { grid-template-columns: minmax(0, 1fr); } }
+
 /* together + footer: the closing drench */
 .together h2 { max-width: 16ch; font-size: clamp(2.4rem, 1.2rem + 5vw, 5.6rem); font-weight: 900; font-stretch: 115%; line-height: 0.92; letter-spacing: -0.04em; }
 .together .lede { max-width: 56ch; font-weight: 500; }
@@ -291,7 +298,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 }
 @media (max-width: 560px) {
   .loop, .hats, .grout.two, .skill-list { grid-template-columns: minmax(0, 1fr); }
-  .nav-links a:not(.gh):not(.keep) { display: none; }
+  .nav-links a:not(.gh):not(.keep) { display: none; } .brand, .nav-links a { white-space: nowrap; } .nav-links { gap: 12px; }
 }
 
 /* motion: content is visible by default; these only play the entrance */
@@ -323,6 +330,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <a href="#parts">The parts</a>
       <a href="#compare">vs Vercel + Supabase</a>
       <a href="#loop">The loop</a>
+      <a class="keep" href="/guide/">Guide</a>
       <a class="keep" href="/skills/">Skills</a>
       <a class="gh" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">GitHub</a>
     </div>
@@ -787,6 +795,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     <div class="skills-cta">
       <a class="btn btn-ink" href="/skills/">See the skills and install them <span class="arrow" aria-hidden="true">→</span></a>
       <p>One prompt installs all six into <code>.claude/skills</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="paper nodev" id="not-a-developer">
+  <div class="wrap">
+    <div class="nodev-card">
+      <div>
+        <p class="kicker" style="color: var(--orange-ink); margin-bottom: 12px">Not a developer?</p>
+        <h2>Your agent builds it. The account is yours.</h2>
+        <p>What you buy, the few things only you can click, what your agent must ask before it acts, and how to hand it keys that expire.</p>
+      </div>
+      <a class="btn btn-ink" href="/guide/">Read the guide <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>

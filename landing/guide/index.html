@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloudflare for humans · $5 AI-Native Stack</title>
+<meta name="description" content="For the founder who doesn't code and has an agent that does: what you buy on Cloudflare, what only you can click, what your agent asks first, and the keys you hand it.">
+<meta name="theme-color" content="#f38020">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://five-dollar-stack.pages.dev/guide/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://five-dollar-stack.pages.dev/guide/">
+<meta property="og:title" content="Cloudflare for humans: the account, the money, the agent's keys">
+<meta property="og:description" content="Your agent can do almost all of the work. It cannot become you. What only you click, what it asks first, and how to hand it keys that expire.">
+<meta property="og:image" content="https://five-dollar-stack.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same system as the home page and /skills/: orange drench at both ends, night
+   and paper in between, square corners, 1px grout lines. Tokens copied. */
+:root {
+  --orange: #f38020;
+  --orange-ink: #b44a05;
+  --orange-glow: #ff9447;
+  --ink: #15110e;
+  --night: #15110e;
+  --night-2: #1f1a16;
+  --night-line: #3a332d;
+  --night-text: #f5f1ec;
+  --night-muted: #b3aaa1;
+  --paper: #f4f4f4;
+  --white: #ffffff;
+  --line: #d4d1cd;
+  --muted: #56504a;
+  --wide: "Archivo", "Arial Black", system-ui, sans-serif;
+  --body: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --s0: clamp(1rem, 0.97rem + 0.2vw, 1.1rem);
+  --s1: clamp(1.25rem, 1.12rem + 0.6vw, 1.6rem);
+  --s2: clamp(2.1rem, 1.3rem + 3.2vw, 4.2rem);
+  --s3: clamp(2.5rem, 1.1rem + 4.2vw, 4.9rem);
+  --side: clamp(18px, 4vw, 56px);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* iOS paints its bars and the overscroll from html/body: the page starts and ends orange. */
+html, body { background: var(--orange); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); font-size: var(--s0); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--wide); margin: 0; text-wrap: balance; }
+h2 { font-size: var(--s2); font-weight: 850; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.035em; max-width: 18ch; }
+h3 { font-size: var(--s1); font-weight: 800; font-stretch: 110%; line-height: 1.1; letter-spacing: -0.02em; }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+code { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
+}
+section { padding-block: clamp(72px, 10vw, 140px); }
+.head { display: grid; gap: 22px; margin-bottom: clamp(40px, 6vw, 80px); }
+.lede { max-width: 60ch; font-size: var(--s1); line-height: 1.45; }
+.kicker { font-family: var(--mono); font-size: var(--s-1); font-weight: 600; }
+
+/* worlds */
+.night { background: var(--night); color: var(--night-text); }
+.night .lede, .night .muted { color: var(--night-muted); }
+.night .kicker { color: var(--orange-glow); }
+.paper { background: var(--paper); color: var(--ink); }
+.paper .lede, .paper .muted { color: var(--muted); }
+.paper .kicker { color: var(--orange-ink); }
+.drench { background: var(--orange); color: var(--ink); }
+
+/* buttons */
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px;
+  font-family: var(--wide); font-weight: 800; font-stretch: 112%; font-size: var(--s-1);
+  text-decoration: none; border: 2px solid var(--ink); letter-spacing: 0.01em;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-ink { background: var(--ink); color: var(--orange); }
+.btn-line { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .btn-ink:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+  .btn-line:hover { background: var(--ink); color: var(--orange); }
+}
+.btn .arrow { transition: transform 0.18s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* nav */
+nav { padding-block: 20px; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-family: var(--wide); font-weight: 850; font-stretch: 115%; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+.brand-mark { width: 34px; height: 34px; background: var(--ink); color: var(--orange); display: grid; place-items: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+.nav-links { display: flex; gap: 26px; font-weight: 600; font-size: var(--s-1); }
+.nav-links a { text-decoration: none; }
+.nav-links a:hover, .nav-links a[aria-current] { text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 120px); }
+.hero .wrap { display: grid; gap: 28px; }
+.hero h1 { font-size: var(--s3); font-weight: 900; font-stretch: 112%; line-height: 0.92; letter-spacing: -0.04em; max-width: 16ch; }
+.hero h1 .hl { background: var(--ink); color: var(--orange); padding: 0 0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hero .lede { max-width: 54ch; font-weight: 500; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: var(--s-1); font-weight: 600; padding-top: 20px; border-top: 1.5px solid var(--ink); }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* grout grids: cells separated by 1px lines */
+.grout { display: grid; gap: 1px; border: 1px solid; }
+.night .grout { background: var(--night-line); border-color: var(--night-line); }
+.paper .grout { background: var(--line); border-color: var(--line); }
+.cell { padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.night .cell { background: var(--night); }
+.paper .cell { background: var(--white); }
+.cell p, .cell li { font-size: var(--s-1); }
+.night .cell p { color: var(--night-muted); }
+.paper .cell p { color: var(--muted); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tag { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.night .tag { color: var(--orange-glow); }
+.paper .tag { color: var(--orange-ink); }
+.price { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(2.6rem, 1.8rem + 3vw, 4.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--orange); }
+.price small { font-size: 0.32em; font-weight: 700; letter-spacing: 0; font-stretch: 100%; color: var(--night-muted); }
+.cell.lead { background: var(--night-2); }
+.night .cell strong { color: var(--night-text); }
+.paper .cell strong { color: var(--ink); }
+
+/* you / agent */
+.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+.col { display: grid; gap: 0; align-content: start; min-width: 0; }
+.col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
+.col.agent .col-head { border-color: var(--orange); }
+.col-head h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 900; font-stretch: 118%; letter-spacing: -0.035em; }
+.col-head span { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+.col ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.col li { counter-increment: s; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.col li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--orange-ink); padding-top: 3px; }
+.col li b { font-weight: 700; }
+.col li .where { grid-column: 2; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+.col li .ok { grid-column: 2; justify-self: start; font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; background: var(--ink); color: var(--orange); padding: 2px 8px; }
+.why { margin-top: clamp(32px, 4vw, 48px); padding: 20px 24px; background: var(--white); border-left: 4px solid var(--orange); font-size: var(--s0); max-width: 72ch; }
+
+/* asks first */
+.asks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); }
+.ask { background: var(--night); padding: clamp(20px, 2.2vw, 28px); display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ask .q { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: 2.2rem; line-height: 1; color: var(--orange); }
+.ask p { font-weight: 600; line-height: 1.35; }
+.habits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(40px, 5vw, 64px); }
+.habit { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 3px solid var(--orange); min-width: 0; }
+.habit p { font-size: var(--s-1); color: var(--night-muted); }
+.habit code { color: var(--night-text); }
+
+/* keys */
+.tokens .cell h3 code { font-size: 1em; color: var(--orange-ink); }
+.tokens .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border: 1.5px solid var(--ink); }
+.pill.hot { background: var(--ink); color: var(--orange); }
+.never { margin-top: 20px; padding: 16px 20px; background: var(--ink); color: var(--night-text); font-weight: 600; font-size: var(--s-1); }
+.never strong { color: var(--orange); }
+.settings { margin-top: clamp(32px, 4vw, 48px); }
+.settings dl { margin: 0; display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); border-top: 1.5px solid var(--ink); }
+.settings dt, .settings dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
+.settings dt { font-weight: 700; padding-right: 16px; }
+.settings dd { color: var(--muted); }
+.sub { margin-top: clamp(48px, 6vw, 80px); display: grid; gap: 18px; }
+.sub > h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); font-weight: 900; font-stretch: 116%; letter-spacing: -0.03em; }
+.sub > p { max-width: 66ch; color: var(--muted); }
+.term { background: var(--night-2); color: #f1ece6; min-width: 0; border: 1px solid var(--night-line); }
+.term-bar { padding: 10px 16px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; color: var(--night-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.term pre { margin: 0; padding: 20px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .c { color: #8f867d; }
+.rule { font-size: var(--s-1); color: var(--muted); }
+.rule em { color: var(--ink); font-weight: 600; }
+.checks .cell h3 { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); }
+
+/* evidence */
+.evidence { border: 2px solid var(--orange); }
+.evidence-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--night-muted); }
+.evidence-head b { color: var(--orange); }
+.story { padding: clamp(22px, 3vw, 40px); font-size: var(--s1); line-height: 1.45; max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border-top: 1px solid var(--night-line); }
+.fact { background: var(--night); padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.fact .n { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); line-height: 1; color: var(--orange); letter-spacing: -0.03em; }
+.fact p { font-size: var(--s-1); color: var(--night-muted); }
+.fact p strong { color: var(--night-text); }
+
+/* close */
+.close h2 { max-width: 16ch; }
+.close .lede { max-width: 56ch; font-weight: 500; }
+footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size: var(--s-1); font-weight: 600; padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 1100px) { .asks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 960px) {
+  .three, .habits { grid-template-columns: minmax(0, 1fr); }
+  .who { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .two, .facts { grid-template-columns: minmax(0, 1fr); }
+  .asks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings dl { grid-template-columns: minmax(0, 1fr); }
+  .settings dt { border-bottom: 0; padding-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .nav-links a:not(.keep) { display: none; } .brand, .nav-links a { white-space: nowrap; } .nav-links { gap: 16px; }
+  .asks { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .wrap > * { animation: rise 0.8s var(--ease) both; }
+  .hero .wrap > :nth-child(2) { animation-delay: 0.06s; }
+  .hero .wrap > :nth-child(3) { animation-delay: 0.12s; }
+  .hero .wrap > :nth-child(4) { animation-delay: 0.18s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+</style>
+</head>
+<body>
+
+<header class="drench">
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">$5</span>AI-Native Stack</a>
+    <div class="nav-links">
+      <a href="/">The stack</a>
+      <a class="keep" href="/guide/" aria-current="page">Guide</a>
+      <a class="keep" href="/skills/">Skills</a>
+      <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-humans-the-account-the-money-the-agents-keys">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">Guide · for founders who don't code</p>
+    <h1>Your agent can do the work. It <span class="hl">cannot become you</span>.</h1>
+    <p class="lede">Cloudflare for humans: what you buy, the few things only you can click, what your agent must ask before it acts, and how to hand it keys that expire. Everything you have to do is identity, money and ownership. Everything else your coding agent can run.</p>
+    <div class="toc" role="navigation" aria-label="On this page">
+      <a href="#buy">01 What you're buying</a>
+      <a href="#who">02 You click / Your agent does</a>
+      <a href="#asks">03 What it asks first</a>
+      <a href="#keys">04 The keys</a>
+      <a href="#store">05 One real store</a>
+    </div>
+  </div>
+</section>
+</header>
+
+<main>
+<section class="night" id="buy">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">01 · What you're buying</p>
+      <h2>One account, five dollars, a domain.</h2>
+      <p class="lede">The account belongs to your company, not to whoever builds the app. One account per business, owned by you.</p>
+    </div>
+    <div class="grout three">
+      <div class="cell lead">
+        <span class="tag">The plan</span>
+        <div class="price">$5<small> / month per account</small></div>
+        <h3>Workers Paid</h3>
+        <p>The whole stack: <a href="/#parts">see what's included</a>. Pay by card (Visa, Mastercard, Amex…), PayPal, Apple Pay or Google Pay.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">To try things</span>
+        <h3>The Free plan</h3>
+        <p>Works for <strong>100k requests a day</strong> and <strong>10 ms of CPU per request</strong>, then stops at its limits. Opening the account is free.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">What costs extra</span>
+        <h3>Usage past the included amounts</h3>
+        <p>Charged in cents (<a href="https://developers.cloudflare.com/workers/platform/pricing/">live numbers</a>), plus your domain. The <strong>AI model bill is separate</strong>: your own key at OpenRouter or a model provider, through AI Gateway.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">The domain</span>
+        <h3>Buy it at Cloudflare, or point it there</h3>
+        <p>Register it at Cloudflare (sold at cost; it then uses Cloudflare's nameservers), or keep it where it is and change its <strong>nameservers</strong> to Cloudflare. A transfer needs the domain to be at least 60 days old and untouched for 60 days.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Day one · alert</span>
+        <h3>A budget alert</h3>
+        <p>Manage Account → Billing → Billable Usage → Create budget alert. Email only. A runaway loop shows up as money before it shows up as a complaint.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Day one · optional</span>
+        <h3>A hard spending limit</h3>
+        <p>Billing → Spend Management → Workers. It is real: when it trips, <strong>every Worker on the account stops</strong>. Pick the alert unless a runaway bill scares you more than a dark site.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top: 20px; font-size: var(--s-1)">Dashboard paths as of Dec 2026. Cloudflare moves them: if one is gone, search the dashboard for the page name.</p>
+  </div>
+</section>
+
+<section class="paper" id="who">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">02 · Who does what</p>
+      <h2>Your list is short. It's all identity, money and ownership.</h2>
+      <p class="lede">Those are the things an attacker or a confused agent should never be able to do alone. That is the point.</p>
+    </div>
+    <div class="who">
+      <div class="col you">
+        <div class="col-head"><h3>You click</h3><span>only you</span></div>
+        <ol>
+          <li><span><b>Create the account</b> and verify the email.</span><span class="where">cloudflare.com → Sign up</span></li>
+          <li><span><b>Turn on 2FA</b> with a security key or an authenticator app.</span><span class="where">My Profile → Authentication</span></li>
+          <li><span><b>Subscribe to Workers Paid</b> and add the card.</span><span class="where">search the dashboard for "Workers plans"</span></li>
+          <li><span><b>Set the budget alert</b> (and the spending limit, if you want one).</span><span class="where">Billing</span></li>
+          <li><span><b>Prove you own the domain:</b> change the nameservers at your old registrar, or buy it at Cloudflare.</span><span class="where">your registrar's panel · Domains → Onboard a domain</span></li>
+          <li><span><b>Install Cloudflare's GitHub app</b> on your GitHub org, so merges deploy themselves.</span><span class="where">your Worker → Settings → Builds → Connect</span></li>
+          <li><span><b>Paste third-party keys</b> (OpenRouter, Shopify, WhatsApp) in the dashboard or a terminal prompt. Never in the chat.</span><span class="where">AI Gateway · wrangler secret put</span></li>
+          <li><span><b>Create the agent's API tokens.</b></span><span class="where"><a href="#keys">see 04 below</a></span></li>
+        </ol>
+      </div>
+      <div class="col agent">
+        <div class="col-head"><h3>Your agent does</h3><span>after your clicks</span></div>
+        <ol>
+          <li><span><b>Creates the databases and storage</b> (D1, KV, R2, queues) and wires their ids into the config.</span><span class="where">wrangler d1 create</span></li>
+          <li><span><b>Applies the schema</b>, sets the secrets you handed it through the keychain, and <b>deploys</b>.</span><span class="where">wrangler deploy</span></li>
+          <li><span><b>Imports your DNS records</b> and adds the app's custom domain.</span><span class="ok">with your ok on a live domain</span></li>
+          <li><span><b>Connects automatic deploys</b> and a preview URL for every pull request.</span><span class="where">after your GitHub app install</span></li>
+          <li><span><b>Watches logs, metrics and costs</b>, and tells you what moved.</span><span class="where">wrangler tail · Audit Logs</span></li>
+          <li><span><b>Writes it all down:</b> config in <code>wrangler.jsonc</code>, the why in <code>AGENTS.md</code>. Secrets never land in git.</span><span class="where">git</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="asks">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">03 · The agent's limits</p>
+      <h2>What your agent will always ask you first.</h2>
+      <p class="lede">It runs the account the way an ops engineer would: creates resources, deploys, reads logs, fixes, redeploys. Five things wait for your "go", every time.</p>
+    </div>
+    <ul class="asks">
+      <li class="ask"><span class="q">?</span><p>Deleting anything: a Worker, a database, a bucket, a DNS record, a token.</p></li>
+      <li class="ask"><span class="q">?</span><p>Changing DNS on a domain that serves real customers.</p></li>
+      <li class="ask"><span class="q">?</span><p>Changing the plan, billing, spending limits or members.</p></li>
+      <li class="ask"><span class="q">?</span><p>Making anything public: a new route, a domain, an open endpoint.</p></li>
+      <li class="ask"><span class="q">?</span><p>Rotating a secret other systems depend on.</p></li>
+    </ul>
+    <div class="habits">
+      <div class="habit"><h3>Plan before apply</h3><p>It writes the plan down first: what changes, in what order, how to undo it.</p></div>
+      <div class="habit"><h3>Dry run when it can</h3><p><code>wrangler deploy --dry-run</code>, a diff of the DNS records before importing them.</p></div>
+      <div class="habit"><h3>Everything in git</h3><p>If it isn't in a commit, it didn't happen. Secrets are the one thing that never lands there.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="keys">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">04 · The keys you give your agent</p>
+      <h2>Two tokens, both with an end date.</h2>
+      <p class="lede"><code>wrangler login</code> (your whole user, through the browser) is fine for the first afternoon. After that, give your agent API tokens: scoped, expiring, and revocable without touching your login. Create them as <strong>account-owned tokens</strong> (Manage account → Account API tokens): they belong to the company, not to a person.</p>
+    </div>
+    <div class="grout two tokens">
+      <div class="cell">
+        <div class="meta"><span class="pill">every day</span><span class="pill">expires in 90 days</span></div>
+        <h3><code>cf-read</code> sees everything, breaks nothing</h3>
+        <p>Account Settings Read, Workers Scripts Read, D1 Read, Workers KV Storage Read, Workers R2 Storage Read, Workers Tail Read, Zone Read, DNS Read.</p>
+      </div>
+      <div class="cell">
+        <div class="meta"><span class="pill hot">when there's work to ship</span><span class="pill">expires in 30 days</span></div>
+        <h3><code>cf-write</code> ships, from a template</h3>
+        <p>Start from the <strong>Edit Cloudflare Workers</strong> template and add D1 Edit; AI Gateway, Queues or Workers CI Edit only if you use them. Add <strong>DNS Write only for the day you move a domain</strong>, then remove it.</p>
+      </div>
+    </div>
+    <p class="never"><strong>Never the Global API Key.</strong> It is your whole user, forever.</p>
+
+    <div class="settings">
+      <dl>
+        <dt>Account Resources</dt><dd>Only this account.</dd>
+        <dt>Zone Resources</dt><dd>Only this app's domain.</dd>
+        <dt>Client IP Address Filtering</dt><dd>Your office or home IP, if it's stable. Skip it if it changes daily: a token that fails every morning gets replaced by one with no limits.</dd>
+        <dt>Token expiration</dt><dd>A date. Never "No expiration".</dd>
+      </dl>
+    </div>
+
+    <div class="sub">
+      <h3>Where the token lives: your computer's keychain.</h3>
+      <p>Not the repo, not a <code>.env</code> file, not the chat, not a notes app. You paste it once into a hidden prompt; the agent reads it into each command and never prints it. The rule in <code>AGENTS.md</code>: <em>the agent may use a secret, show its name and length, never its value.</em></p>
+      <div class="term">
+        <div class="term-bar">macOS terminal</div>
+<pre><span class="c"># you, once. Nothing you paste shows on screen.</span>
+read -rsp "Paste the cf-write token: " T; echo
+printf 'add-generic-password -U -s cf-write -a cf -w %s\n' "$T" | security -i >/dev/null
+echo "saved (${#T} chars)"; unset T
+
+<span class="c"># the agent, per command. The value goes to wrangler, never to the screen.</span>
+CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)" \
+CLOUDFLARE_ACCOUNT_ID=&lt;account id&gt; npx wrangler deploy</pre>
+      </div>
+      <p class="rule">Use the terminal's hidden prompt, not the Mac's password dialog: one real setup found that dialog silently cuts pastes at 128 characters. Linux: <code>secret-tool</code>. Windows: Credential Manager. A team: 1Password or Bitwarden CLI.</p>
+    </div>
+
+    <div class="sub">
+      <h3>Expiry, rotation, and the kill switch.</h3>
+      <p>The token dies on its date whether anyone remembers or not. That is the safety. These make sure it never surprises you.</p>
+      <div class="grout three checks">
+        <div class="cell"><span class="tag">Renew</span><h3>A reminder, and a check</h3><p>Put a calendar reminder 3 days before <code>cf-write</code> expires, the day you create it. Your agent checks the token at the start of each session and tells you when <strong>under 7 days</strong> are left. Renewing is your click: extend it or create a fresh one, paste it into the keychain, delete the old one.</p></div>
+        <div class="cell"><span class="tag">Roll</span><h3>Leaked? Roll first.</h3><p>Pasted in a chat, printed in a log, committed by mistake: Roll (token list → ⋯ → Roll) swaps the secret and kills the old value at once. Roll first, ask questions after.</p></div>
+        <div class="cell"><span class="tag">Kill switch</span><h3>Thirty seconds, no agent</h3><p>Roll or delete the token and the agent is out. Write down where the button is before you need it.</p></div>
+        <div class="cell"><span class="tag">Read vs write</span><h3>Enforced by the token</h3><p>Plan before apply and your ok on destructive steps are enforced by which token is loaded, not only by the prompt: the read token cannot delete.</p></div>
+        <div class="cell"><span class="tag">Audit</span><h3>A weekly glance</h3><p>Audit Logs (Manage Account → Audit Logs) keep every action for 18 months; the screen shows 90 days. Ask your agent: "what changed on the account this week, and was each one in git?"</p></div>
+        <div class="cell"><span class="tag">People</span><h3>Members, not shared logins</h3><p>Invite helpers (Members → Invite members) with a narrow role: Workers Platform Admin, Administrator Read Only, Billing. Keep Super Administrator to yourself. Building for clients? Each one owns their account and token.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="store">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">05 · Evidence</p>
+      <h2>What happened at one real store.</h2>
+    </div>
+    <article class="evidence">
+      <div class="evidence-head"><span><b>Case</b> · circular-fashion rental store</span><span>hosted commerce theme → this stack</span></div>
+      <p class="story">The founder is not a developer. She ran the Cloudflare account with her own coding agent, and the person who wrote the code was deliberately never given access.</p>
+      <div class="facts">
+        <div class="fact"><h3>Only she could</h3><p>Create the account and subscribe to Workers Paid; put the model provider's key into AI Gateway from the dashboard (never in the chat); install Cloudflare's GitHub app on the company's org; paste the old DNS host's panel; say <strong>"go"</strong> on the domain switch.</p></div>
+        <div class="fact"><h3>Her agent did</h3><p>Created D1 and KV, applied the schema, set the secrets on both Workers, deployed, wired automatic deploys and per-PR previews, built the DNS zone, and wrote each step into <code>AGENTS.md</code> as it went.</p></div>
+        <div class="fact"><span class="n">~3 weeks</span><p><strong>Tested before the switch</strong> on the free <code>workers.dev</code> address, with a written list of a dozen cut-over risks, each with a plan, and a rollback: the old storefront stayed published, so DNS could go back in minutes.</p></div>
+        <div class="fact"><span class="n">26 → 31</span><p><strong>The DNS scan missed things.</strong> Cloudflare's scan plus public DNS found 26 records; five more (two subdomains on another host, the email-sender records) existed only in the old host's panel. Cloudflare's docs say it plainly: the scan "is not guaranteed to find all existing DNS records".</p></div>
+        <div class="fact"><span class="n">~10 min</span><p><strong>Dark at the switch.</strong> The old host dropped its zone immediately, so the site <em>and email</em> didn't resolve until the new nameservers were published. Plan the switch for a quiet hour and warn the team mail may bounce briefly.</p></div>
+        <div class="fact"><span class="n">3 hours</span><p><strong>Stuck with a green dashboard.</strong> Email sending failed every call while the dashboard showed all green; turning it off and on fixed it. Agents are good at this: read the error code, try the documented reset, open a support case, tell the human what was tried.</p></div>
+      </div>
+    </article>
+    <p class="muted" style="margin-top: 20px; font-size: var(--s-1); max-width: 70ch">The boundary held, and cost something: weeks later an agent from outside the account couldn't pull the store's funnel numbers. Correct, and it meant asking the owner. Decide up front which read-only views (a <code>cf-read</code> token, a dashboard app) outsiders get.</p>
+  </div>
+</section>
+
+<section class="drench close" id="next">
+  <div class="wrap">
+    <div class="head" style="margin-bottom: 0">
+      <h2>Do your clicks. Hand your agent the rest.</h2>
+      <p class="lede">The stack is one Worker for $5 a month. The full guide is a prompt your agent can read, too: section 14 of the field guide.</p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="/">See the stack <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="/skills/">Skills for your agent</a>
+        <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-humans-the-account-the-money-the-agents-keys">Read §14 on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="drench">
+  <div class="wrap">
+    <span>MIT licensed · part of <a href="/">the $5 AI-Native Stack</a></span>
+    <span>Dashboard paths checked Dec 2026</span>
+  </div>
+</footer>
+</body>
+</html>

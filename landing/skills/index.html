@@ -145,7 +145,7 @@ footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 @media (max-width: 760px) { .parts { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) { .nav-links a:not(.keep) { display: none; } }
+@media (max-width: 560px) { .nav-links a:not(.keep) { display: none; } .brand, .nav-links a { white-space: nowrap; } .nav-links { gap: 16px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero .wrap > * { animation: rise 0.8s var(--ease) both; }
@@ -163,7 +163,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <div class="wrap">
     <a class="brand" href="/"><span class="brand-mark">$5</span>AI-Native Stack</a>
     <div class="nav-links">
-      <a class="keep" href="/">The stack</a>
+      <a href="/">The stack</a>
+      <a class="keep" href="/guide/">Guide</a>
       <a href="#install">Install</a>
       <a href="#skills">The skills</a>
       <a class="keep" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/tree/main/skills">GitHub</a>
