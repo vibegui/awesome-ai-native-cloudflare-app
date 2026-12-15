@@ -901,10 +901,10 @@ token is the human's kill switch.
 ### How to start
 
 Open Claude Code in an empty repo, put this file in as `CLAUDE.md`,
-install the skills (`skills/`, or five-dollar-stack.pages.dev/skills/),
+install the skills (`skills/`, or fivedollarstack.com/skills/),
 and describe the app. §15 is the checklist; §16 is how to report what
 was wrong or missing. The same material, for humans, is at
-five-dollar-stack.pages.dev/guide/.
+fivedollarstack.com/guide/.
 
 ---
 
