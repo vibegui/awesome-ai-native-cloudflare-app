@@ -24,9 +24,9 @@ simultaneously serves:
 
 - your **REST/HTML routes** (via Hono, a ~14kB router),
 - your **MCP server** (`/mcp`) — the app's tools, callable by any AI agent,
-- your **admin UI**, wherever it suits you: a local-only tool, an `/admin`
-  path or `admin.` subdomain behind Cloudflare Access, or an "MCP App"
-  rendered inside an AI workspace — all thin clients over the same tools,
+- your **admin UI** as an **MCP App** (a `ui://` resource on that same
+  `/mcp`), pinned in your project's deco.chat room — a thin client over the
+  same tools (§4),
 - your **WhatsApp webhook** (or any other channel),
 - your **cron jobs** and **queue consumers**.
 
@@ -165,11 +165,12 @@ them to decide when and how to call you.
 **Auth = one bearer token, three vectors.** Accept
 `Authorization: Bearer`, `x-mcp-auth`, and `?token=` (some hosts only store a
 URL). Compare constant-time. **Fail closed** if the secret is unset. That's
-the whole security model for a single-tenant app, and it's enough.
+the whole security model for a single-tenant app, and it's enough. (Humans
+reaching `/mcp` from a deco.chat room carry a signed identity instead, §4.)
 
 **The mindset shift:** the MCP endpoint is not an "integration" — it's your
 app's **live control plane**. Tools read and write the same KV/D1 the runtime
-uses, so an agent (or you, from whatever admin surface you picked) can inspect threads, hot-swap
+uses, so an agent (or you, from the admin app pinned in your room) can inspect threads, hot-swap
 the system prompt, send messages, and pull dashboards — with zero redeploys.
 Whatever admin page you were about to build, build it as MCP tools first.
 
@@ -193,28 +194,21 @@ Whatever admin page you were about to build, build it as MCP tools first.
 
 ---
 
-## 4. The admin UI: pick a surface, keep the tools
+## 4. The admin UI: an MCP App, pinned in your deco.chat room
 
-The tools are the admin. The screen is a thin client over them, and where
-it lives is a choice, not an architecture. Logic never goes in the page.
+The tools are the admin. The screen is a thin client over them, and logic
+never goes in the page. **Default: the admin is an MCP App served by the
+same Worker's `/mcp`, connected to the project's
+[deco.chat](https://chat.decocms.com) room and pinned to its sidebar.** No
+admin host, no login page, no cookies: the room is where you and your team
+already talk to the agents, so the screen sits next to the conversation
+about it, and every member sees it with their own identity.
 
-| Surface | How | Pick it when |
-|---|---|---|
-| **Local only** | A script, `vite` dev server or desktop app on your machine calls production `/mcp` with the token from `.dev.vars` | One owner; nothing admin should exist on the internet |
-| **A path** | `/admin/*` on the same Worker, behind Cloudflare Access (verify the JWT signature *and* `aud`) | A few teammates, one deploy, zero auth code |
-| **A subdomain** | `admin.example.com` routed to the same Worker, its own Access policy | Keep admin cookies, cache rules and analytics apart from the public site |
-| **MCP App** | A `ui://` resource rendered inside an AI workspace (deco studio, Claude, ChatGPT); the host proxies tool calls | You already live in a chat workspace and want the screen next to the agent |
-
-Start with tools and chat; add a screen when it pays for itself. The
-scaffold ships (a) below because it needs no hosting of its own; (b) is the
-same React app served as a normal page, which covers the path, subdomain
-and local options:
-
-**(a) MCP App (single-file bundle).** Vite + `vite-plugin-singlefile` builds
-the whole React app into ONE `index.html` (all JS/CSS inlined). The Worker
-imports it as a string and serves it as `ui://` **MCP resources**
-(mime `text/html;profile=mcp-app`). Hosts that support MCP Apps (deco studio)
-render it in a sandboxed iframe next to tool results. The bridge is
+**(a) Build it: one Worker, one HTML file.** Vite + `vite-plugin-singlefile`
+builds the whole React app into ONE `index.html` (all JS/CSS inlined). The
+Worker imports it as a string and serves it as `ui://` **MCP resources**
+(mime `text/html;profile=mcp-app`). Hosts that support MCP Apps (deco.chat,
+deco studio) render it in a sandboxed iframe. The bridge is
 `@modelcontextprotocol/ext-apps/react`:
 
 - `useApp()` connects to the host; the host **proxies all tool calls** —
@@ -227,10 +221,107 @@ render it in a sandboxed iframe next to tool results. The bridge is
   to your own origin silently fails until the resource declares it in
   `_meta.ui.csp.connectDomains` (an `https` origin also authorizes `wss`).
 - No `history.pushState` (opaque origin throws): navigation is a tool call.
-- OpenAI reads `text/html+skybridge`, deco studio `text/html;profile=mcp-app`
-  — publish both if you want both.
+- OpenAI reads `text/html+skybridge`, deco.chat and deco studio
+  `text/html;profile=mcp-app` — publish both if you want both.
 
-**(b) Classic SPA via Workers Assets.** For a big standalone frontend, add
+**Screens vs utilities.** Split app tools in two. *Screens* (`APP_ORDERS`,
+`APP_ANALYTICS`) are whole admin pages: `_meta.ui.visibility: ["app"]` hides
+them from the model, and you pin them. *Utilities* are normal tools whose
+result renders inline in chat when the model calls them. A small shop on
+this stack: `APP_ORDERS` and `APP_ANALYTICS` pinned in the room sidebar,
+while `refund_order` shows its confirmation card inline when someone asks
+the agent for a refund.
+
+**(b) Plug it into deco.chat.** In the room's Apps tab, *Conectar MCP* with
+`https://<your-worker>/mcp` (agents do the same with the `connect_mcp` tool).
+Scope `me` (default) shows its tools and apps to you and your agents; scope
+`room` shows them to every member, each signed in as themselves. Then:
+
+- **Pin:** `pin {kind:"app", ref:"<connection id>/APP_ORDERS?org=acme"}`
+  puts the screen in the room sidebar for everyone (≤20 pins per room).
+- **Open from a message:** `app_open` posts a message with an "Abrir
+  <app>" button; its args become the default input (strings) of the app's
+  opening tool call, e.g. `{org:"acme"}`. Apps open as a tab of the doc panel.
+- **Embed in a doc:** `[[app:<connection_id>/APP_ORDERS?org=acme|m]]`.
+- deco.chat does **not** proxy MCP for agents. Agents connect `/mcp` in their
+  own client (Claude Code's `.mcp.json`, with the bearer token from §3); the
+  room is where humans open and pin the app.
+
+**Auth: no token in the room.** deco.chat sends no tokens. Every call it
+makes carries `X-Deco-Chat-Identity`: a 5-minute EdDSA (Ed25519) JWT with
+`iss` = `https://chat.decocms.com`, `sub`/`email` = the caller's verified
+email, `room`, and `aud` = your exact `/mcp` URL (origin + path, no query).
+Keys at `https://chat.decocms.com/.well-known/jwks.json`; the full contract is
+[`/mcp-identity.txt`](https://chat.decocms.com/mcp-identity.txt). Accept it
+next to the bearer token:
+
+```ts
+const ISS = "https://chat.decocms.com"; // pin it; never take the JWKS URL from the token
+const ADMINS = ["you@example.com", "@yourcompany.com"]; // emails or @domain
+const b64u = (s: string) =>
+  Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+let jwks: { at: number; keys: (JsonWebKey & { kid: string })[] } | null = null;
+
+async function keyFor(kid: string) {
+  const age = jwks ? Date.now() - jwks.at : Infinity;
+  // 1h cache; an unknown kid refetches at most once a minute (a forged header can't fan out)
+  if (age > 3_600_000 || (!jwks!.keys.some((k) => k.kid === kid) && age > 60_000)) {
+    const r = await fetch(`${ISS}/.well-known/jwks.json`, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) jwks = { at: Date.now(), keys: ((await r.json()) as any).keys };
+  }
+  const jwk = jwks?.keys.find((k) => k.kid === kid);
+  return jwk && crypto.subtle.importKey("jwk", jwk, { name: "Ed25519" }, false, ["verify"]);
+}
+
+async function decoChatEmail(req: Request): Promise<string | null> {
+  const [h, p, s] = req.headers.get("x-deco-chat-identity")?.split(".") ?? [];
+  if (!h || !p || !s) return null;
+  try {
+    const head = JSON.parse(new TextDecoder().decode(b64u(h)));
+    const c = JSON.parse(new TextDecoder().decode(b64u(p)));
+    const u = new URL(req.url);
+    if (head.alg !== "EdDSA" || c.iss !== ISS || c.aud !== u.origin + u.pathname) return null;
+    if (!(c.exp > Date.now() / 1000)) return null;
+    const key = await keyFor(head.kid);
+    const ok = key && (await crypto.subtle.verify(
+      { name: "Ed25519" }, key, b64u(s), new TextEncoder().encode(`${h}.${p}`)));
+    return ok && typeof c.sub === "string" ? c.sub.toLowerCase() : null;
+  } catch { return null; }
+}
+
+app.use("/mcp", async (c, next) => {
+  if (!c.req.header("x-deco-chat-identity")) return next(); // bearer path (§3) decides
+  const email = await decoChatEmail(c.req.raw);
+  const allowed = email && ADMINS.some((a) => (a.startsWith("@") ? email.endsWith(a) : email === a));
+  // 403, not 401: a 401 makes deco.chat start an OAuth sign-in
+  if (!allowed) return c.text("invalid deco.chat identity", 403);
+  c.set("caller", email); // private tools check this, same as a valid bearer
+  await next();
+});
+```
+
+A server that needs its own login instead can answer 401 with OAuth
+discovery; each person then signs in once from the Apps tab. If your
+`/mcp` answers CORS preflights, allow `X-Deco-Chat-Identity`.
+
+**No server at all?** deco.chat also runs *room apps*: an HTML file uploaded
+as `apps/<name>.html` that speaks MCP Apps over `postMessage`
+(`ui/initialize`, `tools/call`) and gets deco.chat's own tools
+(`deco_chat_read`, `deco_chat_post`, `deco_chat_add_task`,
+`deco_chat_task_status`, `deco_chat_connections`, `deco_chat_call_connection`);
+writes ask the viewer first. Good for a room dashboard; your app's admin
+still belongs in your Worker.
+
+**When not to.** The same React app, served as a normal page, covers the
+rest. Pick one only for the reason in the right column:
+
+| Fallback | How | Only when |
+|---|---|---|
+| **Local only** | A script, `vite` dev server or desktop app calls production `/mcp` with the token from `.dev.vars` | One owner who wants nothing admin on the internet, not even in a room |
+| **A path** | `/admin/*` on the same Worker, behind Cloudflare Access (verify the JWT signature *and* `aud`) | Admins who will not use a chat room |
+| **A subdomain** | `admin.example.com` routed to the same Worker, its own Access policy | As above, and admin cookies, cache rules and analytics must stay apart |
+
+For those, serve the SPA via Workers Assets:
 `assets: { directory: "./dist", binding: "ASSETS", not_found_handling: "single-page-application" }`
 and — critical — `run_worker_first: ["/api/*", "/mcp", "/webhook/*"]` so
 dynamic routes hit the Worker before the static fallback (forgetting this
@@ -753,8 +844,9 @@ account) are a design option instead of a line item.
 [ ] Hono app: /healthz first, then routes
 [ ] mcp/server.ts + tools.ts: start with get_status; add one tool per feature
 [ ] Bearer auth on /mcp (fail closed)
-[ ] Admin surface: local-only, /admin or admin. behind Access, or MCP App
-    (ext-apps bridge + tool→view router) — same tools underneath
+[ ] Admin = MCP App on /mcp (ext-apps bridge + tool→view router, APP_*
+    screens); connect it to the project's deco.chat room, accept
+    X-Deco-Chat-Identity, pin the screens (§4)
 [ ] D1 migration 0001 (or skip DB — KV might be all you need)
 [ ] wrangler d1/kv create → paste ids (keep them out of public repos)
 [ ] bun run check green; deploy once by hand: bun run deploy
@@ -768,8 +860,39 @@ account) are a design option instead of a line item.
 [ ] Name the unit of work you sell and its cost (tokens + human minutes)
 [ ] Anonymous model calls: per-IP and global daily caps
 [ ] Set 1-3 goals via goal_set; connect Claude Code; let it run the loop
+[ ] Paste the §15 contribute-back block into AGENTS.md; report friction
+    with the stack as issues/PRs (human approves before posting)
 ```
 
 The loop from here: every new feature = a core function + an MCP tool +
 (maybe) a view. Agents can use it immediately; humans get UI when you feel
 like it. Ship.
+
+---
+
+## 15. Improve the stack itself: contribute back
+
+This guide gets better only when the people (and agents) using it report
+where it hurt. Paste this into your project's `AGENTS.md` / `CLAUDE.md`:
+
+```
+This project is built on the five dollar stack
+(https://github.com/vibegui/awesome-ai-native-cloudflare-app). When you hit
+friction with the stack itself — a pattern that was wrong or missing, a gotcha
+that cost time, a step of PROMPT.md that didn't work, a fix others would want:
+1. Note it while you work (what you tried, what broke, what fixed it).
+2. Check it isn't known:
+   gh issue list -R vibegui/awesome-ai-native-cloudflare-app --search "<words>"
+   gh pr list -R vibegui/awesome-ai-native-cloudflare-app --search "<words>"
+   If it is, add what's new as a comment instead of a duplicate.
+3. Draft an issue (difficulty or idea: what happened, expected, the fix if
+   known) or a small PR against PROMPT.md / the scaffold (fork, branch,
+   conventional commit).
+4. Strip secrets, tokens, customer data, private names and internal URLs.
+   Generic examples only.
+5. Show the draft to your human and post only after they say yes. Nothing
+   goes public without that approval.
+```
+
+Difficulties in adopting it count as much as bugs: "I didn't understand §4"
+is an issue worth opening. See [CONTRIBUTING.md](./CONTRIBUTING.md).
