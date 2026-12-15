@@ -6,8 +6,7 @@
 <title>The $5 AI-Native Stack</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="One Cloudflare Worker that is your site, your MCP server, your WhatsApp bot and your agent team's control plane. $5 a month. Cheaper than Vercel + Supabase, and it scales out instead of up.">
-<meta name="theme-color" content="#f2f3f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1015" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f38020">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://five-dollar-stack.pages.dev/">
@@ -25,236 +24,253 @@
 <meta name="twitter:image" content="https://five-dollar-stack.pages.dev/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: a receipt is the thesis. Hero pairs the claim with the itemized $5 bill;
-   everything after is evidence — comparison bars to scale, the parts, the loop. */
+/* The receipt is the thesis. The page opens and closes in Cloudflare orange (the
+   bill is $5); in between, sections alternate night and paper, each its own world.
+   Square corners and 1px grout lines, no cards with shadows: the receipt is the
+   only object that casts one. */
 :root {
-  --bg: #f2f3f6;
-  --surface: #ffffff;
-  --ink: #12151c;
-  --muted: #5a6273;
-  --line: #d8dce4;
-  --accent: #d9620b;      /* Cloudflare orange, darkened for contrast on light */
-  --accent-soft: #fbe6d4;
-  --rival: #8b93a3;       /* competitor bars: neutral, never red */
-  --good: #1d7a4f;
-  --code-bg: #171b23;
-  --code-ink: #e6e9ef;
-  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --body: "Instrument Sans", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --orange: #f38020;       /* the drench; ink on it is 8:1 */
+  --orange-ink: #b44a05;   /* orange as text on paper, 5:1 */
+  --orange-glow: #ff9447;  /* orange as text on night */
+  --ink: #15110e;
+  --night: #15110e;
+  --night-2: #1f1a16;
+  --night-line: #3a332d;
+  --night-text: #f5f1ec;
+  --night-muted: #b3aaa1;
+  --paper: #f4f4f4;
+  --white: #ffffff;
+  --line: #d4d1cd;
+  --muted: #56504a;
+  --rival: #a29b94;
+  --rival-night: #5e5650;
+  --wide: "Archivo", "Arial Black", system-ui, sans-serif;
+  --body: "Archivo", "Helvetica Neue", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
-  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
-  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
-  --step-3: clamp(2.3rem, 1.6rem + 3.4vw, 4.4rem);
-  --radius: 14px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --s0: clamp(1rem, 0.97rem + 0.2vw, 1.1rem);
+  --s1: clamp(1.25rem, 1.12rem + 0.6vw, 1.6rem);
+  --s2: clamp(2.1rem, 1.3rem + 3.2vw, 4.2rem);
+  --s3: clamp(2.5rem, 1.1rem + 4.2vw, 4.9rem);
+  --side: clamp(18px, 4vw, 56px);
   color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1015; --surface: #161a22; --ink: #e8ebf1; --muted: #98a1b2; --line: #2a303b;
-    --accent: #ff8a3d; --accent-soft: #3a2415; --rival: #5f6778; --good: #4cc38a;
-    --code-bg: #090b0f; --code-ink: #e6e9ef; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0d1015; --surface: #161a22; --ink: #e8ebf1; --muted: #98a1b2; --line: #2a303b;
-  --accent: #ff8a3d; --accent-soft: #3a2415; --rival: #5f6778; --good: #4cc38a;
-  --code-bg: #090b0f; --code-ink: #e6e9ef; color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { background: var(--bg); color: var(--ink); }
-body {
-  margin: 0; font-family: var(--body); font-size: var(--step-0); line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.wrap {
-  max-width: 1120px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-section { padding-block: clamp(56px, 8vw, 104px); }
-section + section { border-top: 1px solid var(--line); }
-h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
-h2 { font-size: var(--step-2); font-weight: 700; max-width: 22ch; }
-h3 { font-size: var(--step-1); font-weight: 700; letter-spacing: -0.01em; }
-p { margin: 0; }
-.eyebrow {
-  font-family: var(--mono); font-size: var(--step--1); text-transform: uppercase;
-  letter-spacing: 0.08em; color: var(--accent); font-weight: 600;
-}
-.lede { color: var(--muted); max-width: 62ch; font-size: var(--step-1); line-height: 1.5; }
-.head { display: grid; gap: 14px; margin-bottom: clamp(32px, 5vw, 56px); }
+/* iOS paints its bars and the overscroll from html/body: the page starts and ends orange. */
+html, body { background: var(--orange); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); font-size: var(--s0); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--wide); margin: 0; text-wrap: balance; }
+h2 { font-size: var(--s2); font-weight: 850; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.035em; max-width: 18ch; }
+h3 { font-size: var(--s1); font-weight: 800; font-stretch: 110%; line-height: 1.1; letter-spacing: -0.02em; }
+p { margin: 0; text-wrap: pretty; }
+code { font-family: var(--mono); font-size: 0.88em; }
 .num { font-variant-numeric: tabular-nums; }
+.nb { white-space: nowrap; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
+}
+section { padding-block: clamp(72px, 10vw, 140px); }
+.head { display: grid; gap: 22px; margin-bottom: clamp(40px, 6vw, 80px); }
+.lede { max-width: 60ch; font-size: var(--s1); line-height: 1.45; }
 
-/* nav */
-nav { padding-block: 18px; }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.brand { font-family: var(--display); font-weight: 800; font-size: 1.1rem; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--bg); display: grid; place-items: center; font-family: var(--mono); font-size: 0.8rem; font-weight: 600; }
-.nav-links { display: flex; gap: 20px; font-size: var(--step--1); color: var(--muted); flex-wrap: wrap; }
-.nav-links a { text-decoration: none; }
-.nav-links a:hover { color: var(--ink); }
+/* worlds */
+.night { background: var(--night); color: var(--night-text); }
+.night .lede, .night .muted { color: var(--night-muted); }
+.paper { background: var(--paper); color: var(--ink); }
+.paper .lede, .paper .muted { color: var(--muted); }
+.drench { background: var(--orange); color: var(--ink); }
 
-/* hero */
-.hero { padding-block: clamp(32px, 6vw, 72px) clamp(56px, 8vw, 96px); border-top: 0; }
-.hero .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
-.hero h1 { font-size: var(--step-3); font-weight: 800; }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero-copy { display: grid; gap: 24px; min-width: 0; }
+/* buttons: square, heavy, like pegataxi */
 .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 .btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px;
-  font-weight: 600; text-decoration: none; font-size: var(--step--1); border: 1px solid var(--line);
-  transition: transform 0.15s ease, background 0.15s ease;
+  display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px;
+  font-family: var(--wide); font-weight: 800; font-stretch: 112%; font-size: var(--s-1);
+  text-decoration: none; border: 2px solid var(--ink); letter-spacing: 0.01em;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
 }
-.btn:hover { transform: translateY(-1px); }
-.btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn-ghost { background: var(--surface); }
-.surfaces { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+.btn:active { transform: translateY(1px); }
+.btn-ink { background: var(--ink); color: var(--orange); }
+.btn-line { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .btn-ink:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+  .btn-line:hover { background: var(--ink); color: var(--orange); }
+}
+.btn .arrow { transition: transform 0.18s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
 
-/* receipt */
+/* nav */
+nav { padding-block: 20px; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-family: var(--wide); font-weight: 850; font-stretch: 115%; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+.brand-mark { width: 34px; height: 34px; background: var(--ink); color: var(--orange); display: grid; place-items: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+.nav-links { display: flex; gap: 26px; font-weight: 600; font-size: var(--s-1); }
+.nav-links a { text-decoration: none; }
+.nav-links a:hover { text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 120px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+.hero-copy { display: grid; gap: 28px; min-width: 0; }
+.kicker { font-family: var(--mono); font-size: var(--s-1); font-weight: 600; }
+.hero h1 { font-size: var(--s3); font-weight: 900; font-stretch: 112%; line-height: 0.92; letter-spacing: -0.04em; }
+.hero h1 .five { display: inline-block; background: var(--ink); color: var(--orange); padding: 0 0.12em; margin-right: 0.04em; }
+.hero .lede { font-size: var(--s1); max-width: 34ch; font-weight: 500; }
+.surfaces { display: flex; flex-wrap: wrap; gap: 8px; }
+.surfaces span { font-family: var(--mono); font-size: 0.78rem; padding: 5px 11px; border: 1.5px solid var(--ink); white-space: nowrap; }
+
+/* receipt: the only thing on the page with a shadow */
 .receipt {
-  background: var(--surface); border-radius: 6px; padding: 28px 24px 0; font-family: var(--mono);
-  font-size: 0.8rem; line-height: 1.5; position: relative; min-width: 0;
-  box-shadow: 0 1px 0 var(--line), 0 24px 48px -24px rgb(0 0 0 / 0.25);
+  --tear: var(--orange);
+  background: var(--white); color: var(--ink); padding: 30px 26px 0; font-family: var(--mono);
+  font-size: 0.76rem; line-height: 1.5; position: relative; min-width: 0;
+  box-shadow: 0 30px 60px -24px rgb(60 20 0 / 0.55);
   transform: rotate(1.2deg);
 }
-.receipt::after { /* torn edge */
-  content: ""; display: block; height: 14px; margin: 18px -24px 0;
-  background: radial-gradient(circle at 7px 14px, var(--bg) 7px, transparent 7.5px) 0 0 / 14px 14px repeat-x;
+.receipt::after {
+  content: ""; display: block; height: 14px; margin: 20px -26px 0;
+  background: radial-gradient(circle at 7px 14px, var(--tear) 7px, transparent 7.5px) 0 0 / 14px 14px repeat-x;
 }
-.r-head { text-align: center; display: grid; gap: 2px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
-.r-head strong { font-size: 0.95rem; letter-spacing: 0.06em; }
-.r-head span { color: var(--muted); }
-.r-group { padding-block: 10px; border-bottom: 1px dashed var(--line); }
+.r-head { text-align: center; display: grid; gap: 2px; padding-bottom: 14px; border-bottom: 1.5px dashed #c9c4bf; }
+.r-head strong { font-size: 1rem; letter-spacing: 0.08em; }
+.r-head span { color: var(--muted); font-size: 0.74rem; }
+.r-group { padding-block: 10px; border-bottom: 1.5px dashed #c9c4bf; }
 .r-group > div { display: flex; justify-content: space-between; gap: 12px; }
-.r-group .lbl { color: var(--muted); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; margin-bottom: 2px; }
+.r-group .lbl { color: var(--muted); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.1em; margin-bottom: 2px; }
 .r-group b { font-weight: 600; text-align: right; white-space: nowrap; }
 .r-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; }
-.r-total span { text-transform: uppercase; letter-spacing: 0.08em; }
-.r-total strong { font-family: var(--display); font-size: 2.6rem; color: var(--accent); letter-spacing: -0.03em; }
-.r-foot { text-align: center; color: var(--muted); padding-top: 6px; font-size: 0.72rem; }
-
-/* architecture */
-.arch { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: stretch; }
-.arch-col { display: grid; gap: 10px; align-content: center; min-width: 0; }
-.arch-col .lbl { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.node { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
-.node code { font-family: var(--mono); font-size: 0.82rem; color: var(--accent); }
-.node span { font-size: var(--step--1); color: var(--muted); }
-.worker {
-  border: 2px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius);
-  padding: 24px 22px; display: grid; gap: 10px; align-content: center; text-align: center; min-width: 210px;
+.r-total span { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.r-total strong { font-family: var(--wide); font-weight: 900; font-stretch: 112%; font-size: 3rem; line-height: 1; color: var(--ink); letter-spacing: -0.04em; }
+.r-foot { text-align: center; color: var(--muted); padding-top: 8px; font-size: 0.72rem; }
+.stamp {
+  position: absolute; right: 14px; top: 16px; transform: rotate(-12deg);
+  border: 3px solid var(--orange-ink); color: var(--orange-ink); padding: 4px 10px;
+  font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: 0.95rem; letter-spacing: 0.06em;
+  mix-blend-mode: multiply; opacity: 0.9;
 }
-.worker strong { font-family: var(--display); font-size: 1.5rem; }
-.worker p { font-size: var(--step--1); color: var(--muted); max-width: 22ch; margin-inline: auto; }
-.bindings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
-/* comparison */
-.scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.scenario { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 18px; align-content: start; min-width: 0; }
-.scenario .assume { font-size: var(--step--1); color: var(--muted); }
-.bar-row { display: grid; gap: 6px; }
-.bar-meta { display: flex; justify-content: space-between; gap: 12px; font-size: var(--step--1); }
-.bar-meta strong { font-family: var(--display); font-size: 1.5rem; letter-spacing: -0.02em; }
-.bar { height: 14px; border-radius: 4px; background: var(--rival); min-width: 4px; }
-.bar.cf { background: var(--accent); }
-.verdict { font-family: var(--display); font-weight: 700; font-size: var(--step-1); }
-.verdict span { color: var(--accent); }
-details.math { font-size: var(--step--1); color: var(--muted); }
-details.math summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+/* shape: one worker, grout-lined */
+.arch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr) minmax(0, 1.2fr); gap: clamp(16px, 3vw, 40px); align-items: stretch; }
+.arch-col { display: grid; gap: 12px; align-content: center; min-width: 0; }
+.lbl { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.night .lbl { color: var(--night-muted); }
+.grout { display: grid; gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); }
+.grout.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.node { background: var(--night); padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.node code { font-size: 0.86rem; color: var(--orange-glow); font-weight: 600; }
+.node span { font-size: var(--s-1); color: var(--night-muted); }
+.worker {
+  background: var(--orange); color: var(--ink); padding: 28px 24px; display: grid; gap: 12px;
+  align-content: center; text-align: center;
+}
+.worker strong { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.6rem); line-height: 0.95; letter-spacing: -0.03em; }
+.worker p { font-size: var(--s-1); max-width: 26ch; margin-inline: auto; font-weight: 500; }
+
+/* parts */
+.layer { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); padding-block: 44px; border-top: 1.5px solid var(--ink); }
+.head + .layer { padding-top: 32px; }
+.layer-head { display: grid; gap: 10px; align-content: start; position: sticky; top: 20px; }
+.layer-head h3 { font-size: clamp(1.9rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 900; font-stretch: 120%; letter-spacing: -0.035em; line-height: 0.95; }
+.layer-head .sub { font-weight: 700; }
+.layer-head p { font-size: var(--s-1); color: var(--muted); }
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.part { background: var(--white); padding: 24px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 10px; min-width: 0; }
+.part-name { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.part-name strong { font-family: var(--wide); font-weight: 850; font-stretch: 112%; font-size: 1.35rem; letter-spacing: -0.02em; }
+.part-name span { font-family: var(--mono); font-size: 0.72rem; color: var(--orange-ink); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.part .role { font-weight: 650; }
+.part p { font-size: var(--s-1); color: var(--muted); }
+.part p.role { color: var(--ink); }
+.part .incl { font-family: var(--mono); font-size: 0.74rem; color: var(--ink); padding-top: 12px; border-top: 1.5px dashed var(--line); }
+.part pre { margin: 0; padding: 11px 13px; background: var(--ink); color: #f1ece6; font-family: var(--mono); font-size: 0.74rem; line-height: 1.5; overflow-x: auto; }
+
+/* compare */
+.scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); }
+.scenario { background: var(--night); padding: clamp(24px, 3vw, 40px); display: grid; gap: 22px; align-content: start; min-width: 0; }
+.scenario h3 { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); font-weight: 900; font-stretch: 120%; letter-spacing: -0.03em; }
+.assume { font-size: var(--s-1); }
+.night .assume { color: var(--night-muted); }
+.paper .assume { color: var(--muted); }
+.bar-row { display: grid; gap: 8px; }
+.bar-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--s-1); }
+.bar-meta strong { font-family: var(--wide); font-weight: 900; font-stretch: 115%; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing: -0.03em; line-height: 1; }
+.bar { height: 28px; background: var(--rival-night); min-width: 6px; transform-origin: left; }
+.bar.cf { background: var(--orange); }
+.verdict { font-family: var(--wide); font-weight: 800; font-stretch: 110%; font-size: var(--s1); line-height: 1.2; letter-spacing: -0.01em; }
+.verdict span { color: var(--orange-glow); }
+details.math { font-size: var(--s-1); color: var(--night-muted); }
+details.math summary { cursor: pointer; color: var(--night-text); font-weight: 700; }
 details.math table { margin-top: 10px; }
-
-.table-wrap { overflow-x: auto; margin-top: 40px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
-th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table-wrap { overflow-x: auto; margin-top: clamp(40px, 5vw, 64px); border: 1px solid var(--night-line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--s-1); }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--night-line); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-th { font-family: var(--mono); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-td:first-child { font-weight: 600; white-space: nowrap; }
-td.win { color: var(--good); font-weight: 600; }
+th { font-family: var(--mono); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--night-muted); }
+td:first-child { font-weight: 700; white-space: nowrap; }
+td.win { color: var(--orange-glow); font-weight: 700; }
 .math td, .math th { padding: 6px 8px; }
 .math td:first-child { font-weight: 400; white-space: normal; }
 .math td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sources { margin-top: 16px; font-size: 0.78rem; color: var(--muted); max-width: 90ch; }
+.sources { margin-top: 18px; font-size: 0.8rem; color: var(--night-muted); max-width: 90ch; }
 
 /* scale */
-.scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.ladder { display: grid; gap: 6px; font-family: var(--mono); font-size: 0.78rem; }
+.scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.scale > div { background: var(--white); padding: clamp(24px, 3vw, 40px); display: grid; gap: 20px; align-content: start; min-width: 0; }
+.scale h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 900; font-stretch: 115%; letter-spacing: -0.03em; }
+.ladder { display: grid; gap: 7px; font-family: var(--mono); font-size: 0.78rem; }
 .rung { display: grid; grid-template-columns: 54px 1fr 72px; gap: 10px; align-items: center; }
-.rung i { display: block; height: 10px; border-radius: 3px; background: var(--rival); }
+.rung i { display: block; height: 12px; background: var(--rival); min-width: 3px; transform-origin: left; }
 .rung span:last-child { text-align: right; }
-.flat { display: grid; gap: 12px; }
-.big { font-family: var(--display); font-size: var(--step-3); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-.big.cf { color: var(--accent); }
-.honest { margin-top: 20px; padding: 16px 18px; border-radius: 10px; border: 1px dashed var(--line); font-size: var(--step--1); color: var(--muted); }
+.big { font-family: var(--wide); font-size: clamp(2.8rem, 1.6rem + 4vw, 5.2rem); font-weight: 900; font-stretch: 115%; letter-spacing: -0.04em; line-height: 0.95; }
+.big.cf { color: var(--orange-ink); }
+.big.rival { color: var(--muted); }
+.honest { padding: 18px 20px; background: var(--paper); font-size: var(--s-1); color: var(--muted); }
 .honest strong { color: var(--ink); }
 
-/* loop */
-.loop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: step; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-.step { padding: 22px; display: grid; gap: 8px; align-content: start; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); counter-increment: step; min-width: 0; }
-.step:nth-child(3n) { border-right: 0; }
-.step:nth-last-child(-n+3) { border-bottom: 0; }
-.step::before { content: counter(step, decimal-leading-zero); font-family: var(--mono); font-size: 0.78rem; color: var(--accent); font-weight: 600; }
-.step code { font-family: var(--mono); font-size: 0.8rem; background: var(--bg); padding: 1px 6px; border-radius: 4px; }
-.step p { font-size: var(--step--1); color: var(--muted); }
-.hats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
-.hat { display: grid; gap: 6px; align-content: start; padding-top: 14px; border-top: 2px solid var(--ink); min-width: 0; }
-.hat code { font-family: var(--mono); font-size: 0.85rem; color: var(--accent); font-weight: 600; }
-.hat p { font-size: var(--step--1); color: var(--muted); }
-.hat .never { color: var(--ink); }
-
-/* parts */
-.layer { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); padding-block: 36px; border-top: 1px solid var(--line); }
-.head + .layer { border-top: 0; padding-top: 0; }
-.layer-head { display: grid; gap: 8px; align-content: start; position: sticky; top: 16px; }
-.layer-head h3 { font-size: var(--step-1); }
-.layer-head p { font-size: var(--step--1); color: var(--muted); }
-.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.part { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 10px; min-width: 0; }
-.part-name { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.part-name strong { font-family: var(--display); font-size: 1.25rem; letter-spacing: -0.01em; }
-.part-name span { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
-.part .role { font-weight: 600; }
-.part p { font-size: var(--step--1); color: var(--muted); }
-.part .incl { font-family: var(--mono); font-size: 0.74rem; color: var(--ink); padding-top: 10px; border-top: 1px dashed var(--line); }
-.part pre { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); color: var(--code-ink); font-family: var(--mono); font-size: 0.74rem; line-height: 1.5; overflow-x: auto; }
+/* loop: a real sequence, so it is numbered */
+.loop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); counter-reset: step; }
+.step { background: var(--night); padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 10px; align-content: start; counter-increment: step; min-width: 0; }
+.step::before { content: counter(step, decimal-leading-zero); font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: 2.6rem; line-height: 1; color: var(--orange); letter-spacing: -0.04em; }
+.step code { background: var(--night-2); color: var(--night-text); padding: 1px 6px; }
+.step p { font-size: var(--s-1); color: var(--night-muted); }
+.hats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(40px, 5vw, 64px); }
+.hat { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 3px solid var(--orange); min-width: 0; }
+.hat code { font-size: 1rem; color: var(--orange-glow); font-weight: 600; }
+.hat p { font-size: var(--s-1); color: var(--night-muted); }
+.hat .never { color: var(--night-text); font-weight: 600; }
 
 /* start */
-.start .wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
-.start .wrap > * { min-width: 0; }
-.term { background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius); overflow: hidden; }
-.term-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid rgb(255 255 255 / 0.08); font-family: var(--mono); font-size: 0.72rem; color: #8b93a3; }
-.term pre { margin: 0; padding: 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.7; }
-.term .c { color: #7d8597; }
-.term .p { color: #ff8a3d; }
-.copy { font: inherit; color: var(--code-ink); background: rgb(255 255 255 / 0.08); border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-.copy:hover { background: rgb(255 255 255 / 0.16); }
+.start .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 80px); align-items: center; }
+.start .head { margin-bottom: 0; }
+.start .btn-line:hover { color: var(--paper); }
+.term { background: var(--ink); color: #f1ece6; min-width: 0; }
+.term-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; color: var(--night-muted); }
+.term pre { margin: 0; padding: 20px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem; line-height: 1.75; }
+.term .c { color: #8f867d; }
+.term .p { color: var(--orange); }
+.copy { font: inherit; color: var(--ink); background: var(--orange); border: 0; padding: 5px 12px; cursor: pointer; font-weight: 600; }
+.copy:hover { background: var(--white); }
 
-footer { padding-block: 40px; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); }
+/* together + footer: the closing drench */
+.together h2 { max-width: 16ch; font-size: clamp(2.4rem, 1.2rem + 5vw, 5.6rem); font-weight: 900; font-stretch: 115%; line-height: 0.92; letter-spacing: -0.04em; }
+.together .lede { max-width: 56ch; font-weight: 500; }
+.together .lede a { font-weight: 700; }
+footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size: var(--s-1); font-weight: 600; padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-.callout { display: grid; gap: 14px; padding: clamp(28px, 5vw, 56px); border-radius: 20px; background: #2a1a4a; color: #f3eefc; }
-.callout .eyebrow { color: #c9b4ff; }
-.callout h2 { color: #fff; }
-.callout .lede { color: #d6cbef; }
-.callout .lede a { color: #fff; }
-.btn-callout { background: #f3eefc; color: #2a1a4a; border-color: #f3eefc; }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .hero .wrap, .start .wrap, .scenarios, .scale { grid-template-columns: minmax(0, 1fr); }
-  .receipt { transform: none; max-width: 440px; }
+  .receipt { transform: rotate(1deg); max-width: 440px; width: 100%; justify-self: center; }
   .arch { grid-template-columns: minmax(0, 1fr); }
-  .worker { min-width: 0; }
   .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .step { border-right: 1px solid var(--line) !important; border-bottom: 1px solid var(--line) !important; }
-  .step:nth-child(2n) { border-right: 0 !important; }
-  .step:nth-last-child(-n+2) { border-bottom: 0 !important; }
   .hats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .layer { grid-template-columns: minmax(0, 1fr); }
   .layer-head { position: static; }
@@ -263,19 +279,32 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .parts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  .loop, .hats, .bindings { grid-template-columns: minmax(0, 1fr); }
-  .step { border-right: 0 !important; border-bottom: 1px solid var(--line) !important; }
-  .step:last-child { border-bottom: 0 !important; }
-  .nav-links { display: none; }
+  .loop, .hats, .grout.two { grid-template-columns: minmax(0, 1fr); }
+  .nav-links a:not(.gh) { display: none; }
 }
+
+/* motion: content is visible by default; these only play the entrance */
 @media (prefers-reduced-motion: no-preference) {
-  .receipt { animation: print 0.9s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .receipt { animation: print 1.1s var(--ease) 0.15s both; }
+  @keyframes print { from { clip-path: inset(-80px -80px 100% -80px); transform: rotate(1.2deg) translateY(-18px); } to { clip-path: inset(-80px); } }
+  .stamp { animation: stamp 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 1.2s both; }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.8); } }
+  .hero-copy > * { animation: rise 0.8s var(--ease) both; }
+  .hero-copy > :nth-child(2) { animation-delay: 0.06s; }
+  .hero-copy > :nth-child(3) { animation-delay: 0.12s; }
+  .hero-copy > :nth-child(4) { animation-delay: 0.18s; }
+  .hero-copy > :nth-child(5) { animation-delay: 0.24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @supports (animation-timeline: view()) {
+    .bar, .rung i { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    @keyframes grow { from { transform: scaleX(0); } }
+  }
 }
 </style>
 </head>
 <body>
 
+<header class="drench">
 <nav>
   <div class="wrap">
     <a class="brand" href="#top"><span class="brand-mark">$5</span>AI-Native Stack</a>
@@ -283,7 +312,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <a href="#parts">The parts</a>
       <a href="#compare">vs Vercel + Supabase</a>
       <a href="#loop">The loop</a>
-      <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">GitHub</a>
+      <a class="gh" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">GitHub</a>
     </div>
   </div>
 </nav>
@@ -291,15 +320,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 <section class="hero" id="top">
   <div class="wrap">
     <div class="hero-copy">
-      <p class="eyebrow">Open source · MIT · Cloudflare Workers</p>
-      <h1>A whole AI-native app that improves itself, for <em>$5</em> a month.</h1>
+      <p class="kicker">Open source · MIT · Cloudflare Workers</p>
+      <h1>A whole <span class="nb">AI-native</span> app that improves itself, for <span class="five">$5</span> a month.</h1>
       <p class="lede">One Worker is your website, your MCP server, your WhatsApp bot, your cron and the control plane your agent team works through. Agents read real metrics, file bets, ship code and review each other. You set the goals.</p>
-      <div class="surfaces">
-        <span class="chip">GET /</span><span class="chip">POST /mcp</span><span class="chip">/webhook</span><span class="chip">POST /e</span><span class="chip">scheduled()</span><span class="chip">queue()</span>
+      <div class="surfaces" aria-label="Entry points of the Worker">
+        <span>GET /</span><span>POST /mcp</span><span>/webhook</span><span>POST /e</span><span>scheduled()</span><span>queue()</span>
       </div>
       <div class="ctas">
-        <a class="btn btn-primary" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">Clone the starter</a>
-        <a class="btn btn-ghost" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">Read the field guide</a>
+        <a class="btn btn-ink" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">Clone the starter <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">Read the field guide</a>
       </div>
     </div>
 
@@ -334,40 +363,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       </div>
       <div class="r-total"><span>Total</span><strong class="num">$5.00</strong></div>
       <p class="r-foot">Next million requests: $0.30 · R2 egress: free</p>
+      <span class="stamp" aria-hidden="true">PAID</span>
     </div>
   </div>
 </section>
+</header>
 
-<section id="services">
+<main>
+<section class="night" id="shape">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">What it's for</p>
-      <h2>A template for AI services companies.</h2>
-      <p class="lede">For every dollar spent on software, about six go to services. A company pays $10k a year for accounting software and $120k for the accountant. An AI service sells the work, not the tool: the Worker is the storefront, the tools are the work, agents do it, and a person signs off where judgment matters.</p>
-    </div>
-    <div class="hats">
-      <div class="hat"><code>sell the work</code><p>Go after the labor budget, not the software budget. Size the market as outsourced spend.</p></div>
-      <div class="hat"><code>start with rules</code><p>Rule-governed work that is already outsourced: agents win there first, and the sale is a vendor swap.</p></div>
-      <div class="hat"><code>price the outcome</code><p>Charge per unit of work, never per seat. Know its cost in tokens and human minutes.</p></div>
-      <div class="hat"><code>wow before signup</code><p>The result lands before any form, full of bold guesses. Then the customer's own Claude helps finish it.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="shape">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">One deploy unit</p>
       <h2>Every surface is the same Worker.</h2>
       <p class="lede">Business logic lives in plain functions. The website, the MCP tools, the WhatsApp pipeline and the cron all call the same ones. Push to <code>main</code> and it is live in about 30 seconds, in every Cloudflare city.</p>
     </div>
     <div class="arch">
       <div class="arch-col">
         <span class="lbl">Who calls it</span>
-        <div class="node"><code>GET /</code><span>People, in a browser</span></div>
-        <div class="node"><code>POST /mcp</code><span>Claude, ChatGPT, deco studio, any agent</span></div>
-        <div class="node"><code>/webhook</code><span>WhatsApp, straight to Meta's Cloud API</span></div>
-        <div class="node"><code>scheduled()</code><span>Cron: snapshots, pruning, reminders</span></div>
+        <div class="grout">
+          <div class="node"><code>GET /</code><span>People, in a browser</span></div>
+          <div class="node"><code>POST /mcp</code><span>Claude, ChatGPT, deco studio, any agent</span></div>
+          <div class="node"><code>/webhook</code><span>WhatsApp, straight to Meta's Cloud API</span></div>
+          <div class="node"><code>scheduled()</code><span>Cron: snapshots, pruning, reminders</span></div>
+        </div>
       </div>
       <div class="worker">
         <strong>One Worker</strong>
@@ -375,7 +392,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       </div>
       <div class="arch-col">
         <span class="lbl">What it holds</span>
-        <div class="bindings">
+        <div class="grout two">
           <div class="node"><code>D1</code><span>SQL, analytics, the board</span></div>
           <div class="node"><code>KV</code><span>Threads, snapshots</span></div>
           <div class="node"><code>R2</code><span>Files, zero egress</span></div>
@@ -388,18 +405,17 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section id="parts">
+<section class="paper" id="parts">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">The parts</p>
       <h2>Everything an AI app needs, already wired to the same Worker.</h2>
       <p class="lede">Each product is a binding: one line in <code>wrangler.jsonc</code>, then a typed object on <code>env</code>. No SDK to install, no connection string, no second vendor to sign up for. These are the ones we reach for, and what the $5 plan covers before any usage charge.</p>
     </div>
 
     <div class="layer">
       <div class="layer-head">
-        <p class="eyebrow">Compute</p>
-        <h3>Where the code runs</h3>
+        <h3>Compute</h3>
+        <p class="sub">Where the code runs</p>
         <p>V8 isolates in every Cloudflare city. No containers to size, no regions to pick.</p>
       </div>
       <div class="parts">
@@ -436,8 +452,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
     <div class="layer">
       <div class="layer-head">
-        <p class="eyebrow">State</p>
-        <h3>Where memory lives</h3>
+        <h3>State</h3>
+        <p class="sub">Where memory lives</p>
         <p>Pick by access pattern. Most apps start with D1 and KV and never need more.</p>
       </div>
       <div class="parts">
@@ -474,8 +490,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
     <div class="layer">
       <div class="layer-head">
-        <p class="eyebrow">AI</p>
-        <h3>Where the thinking happens</h3>
+        <h3>AI</h3>
+        <p class="sub">Where the thinking happens</p>
         <p>Frontier models through one gateway, small models on Cloudflare's GPUs, retrieval without vector plumbing.</p>
       </div>
       <div class="parts">
@@ -526,8 +542,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
     <div class="layer">
       <div class="layer-head">
-        <p class="eyebrow">Edge &amp; ops</p>
-        <h3>What keeps it safe and shipped</h3>
+        <h3>Edge &amp; ops</h3>
+        <p class="sub">What keeps it safe and shipped</p>
         <p>The parts you would otherwise buy from three more vendors.</p>
       </div>
       <div class="parts">
@@ -564,10 +580,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section id="compare">
+<section class="night" id="compare">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">vs Vercel + Supabase</p>
       <h2>Same app. One bill is nine times the other, then twenty.</h2>
       <p class="lede">The usual pair is a Vercel Pro seat for the frontend and functions plus Supabase Pro for the database. Here is the same workload priced on list rates, with every assumption shown.</p>
     </div>
@@ -651,15 +666,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section id="scale">
+<section class="paper" id="scale">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Scale out, not up</p>
       <h2>There is no instance to outgrow.</h2>
       <p class="lede">A Postgres instance has a size, a connection cap and a monthly price whether anyone visits or not. A Worker runs per request, and a D1 database or a Durable Object costs nothing while it sleeps. That turns "a database per customer" from a budget meeting into a design choice.</p>
     </div>
     <div class="scale">
-      <div class="scenario">
+      <div>
         <h3>Supabase compute ladder</h3>
         <p class="assume">Per project, per month. Pick a size, then pay for it 24/7.</p>
         <div class="ladder">
@@ -676,11 +690,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         </div>
         <p class="assume">Even 16XL tops out at 500 direct connections.</p>
       </div>
-      <div class="scenario flat">
+      <div>
         <h3>1,000 customers, one database each</h3>
         <div>
           <p class="assume">Supabase: 999 extra projects × $10 Micro compute + $25</p>
-          <p class="big num">$10,015</p>
+          <p class="big rival num">$10,015</p>
         </div>
         <div>
           <p class="assume">Cloudflare: 1,000 D1 databases, billed by rows touched</p>
@@ -694,10 +708,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section id="loop">
+<section class="night" id="loop">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">The model</p>
       <h2>The app exposes its own metrics, and agents close the gap.</h2>
       <p class="lede">Analytics, goals, memory, hypotheses, a task board and chat rooms are all MCP tools on the deployed Worker. Connect Claude Code with two committed files, <code>.mcp.json</code> and <code>CLAUDE.md</code>, and every session runs the same loop on your machine with your credentials. No server-side git tokens, no hosted brain.</p>
     </div>
@@ -718,15 +731,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section class="start" id="start">
+<section class="paper start" id="start">
   <div class="wrap">
-    <div class="head" style="margin-bottom: 0">
-      <p class="eyebrow">Start</p>
+    <div class="head">
       <h2>Clone, deploy, set three goals.</h2>
       <p class="lede">Then open Claude Code in the repo and say "run the loop". The field guide works as a prompt too: paste it into any coding agent and describe your app.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">Clone the starter</a>
-        <a class="btn btn-ghost" href="https://developers.cloudflare.com/workers/platform/pricing/">Cloudflare pricing</a>
+        <a class="btn btn-ink" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app">Clone the starter <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="https://developers.cloudflare.com/workers/platform/pricing/">Cloudflare pricing</a>
       </div>
     </div>
     <div class="term">
@@ -745,20 +757,20 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section id="together">
+<section class="drench together" id="together">
   <div class="wrap">
-    <div class="callout">
-      <p class="eyebrow">Build it together</p>
+    <div class="head" style="margin-bottom: 0">
       <h2>Bring your friends. They bring their Claudes.</h2>
       <p class="lede">This stack is built in <a href="https://chat.decocms.com">deco.chat</a> rooms: one room per project, with chat, tasks and a shared doc. Each person connects their own Claude, and they all ship to the same Worker from the same context. Start a room, invite a friend, deploy your $5 app this weekend.</p>
       <div class="ctas">
-        <a class="btn btn-callout" href="https://chat.decocms.com">Open a deco.chat room</a>
+        <a class="btn btn-ink" href="https://chat.decocms.com">Open a deco.chat room <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
 </section>
+</main>
 
-<footer>
+<footer class="drench">
   <div class="wrap">
     <span>MIT licensed · built on Cloudflare Workers, Hono and MCP</span>
     <span>Prices checked 18 Oct 2026</span>
