@@ -3,8 +3,10 @@
 A batteries-included starting point for **AI-native apps on Cloudflare
 Workers**: one Worker that is simultaneously an HTTP app, an **MCP server**
 (so AI agents and workspaces like [deco studio](https://decocms.com) can
-operate it), an **admin UI** (shipped as an MCP App; the same React app
-works as a local tool, an `/admin` path or a subdomain behind Access), and a **WhatsApp bot** — deployed
+operate it), an **admin UI** (an MCP App you connect to your project's
+[deco.chat](https://chat.decocms.com) room and pin to its sidebar; the same
+React app can fall back to a local tool or an `/admin` path behind Access),
+and a **WhatsApp bot** — deployed
 by `git push` via Workers Builds.
 
 What it is for: running an **AI services company**, selling the work instead
@@ -95,6 +97,17 @@ set secrets with `wrangler secret put`.
 Register in **deco studio**: Registry → Add MCP Server → URL
 `https://<your-worker>.workers.dev/mcp?token=<MCP_AUTH_TOKEN>`, type `http`.
 Your tools appear in the workspace and the dashboard renders as an MCP App.
+
+Pin the admin in **deco.chat**: in the project room's Apps tab, *Conectar MCP*
+with `https://<your-worker>/mcp`, then pin the screens to the sidebar. No
+token: verify the `X-Deco-Chat-Identity` header ([PROMPT.md §4](./PROMPT.md)).
+
+## Contributing
+
+Hit friction with the stack, or have a fix or an idea? Open an issue or a PR.
+[PROMPT.md §15](./PROMPT.md) has a block to paste into your agent's
+`AGENTS.md` so it reports back for you (after you approve). See
+[CONTRIBUTING.md](./CONTRIBUTING.md).
 
 WhatsApp: create a Meta developer app + WhatsApp Business number, set the
 `META_*` secrets, point the webhook at `https://<your-worker>/webhook` with
