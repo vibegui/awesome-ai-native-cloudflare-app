@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloudflare Skills · $5 AI-Native Stack</title>
+<meta name="description" content="Six Agent Skills for running Cloudflare Workers in production without surprise bills, outages or self-inflicted blocks. One prompt installs them.">
+<meta name="theme-color" content="#f38020">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://five-dollar-stack.pages.dev/skills/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://five-dollar-stack.pages.dev/skills/">
+<meta property="og:title" content="Cloudflare skills for your coding agent">
+<meta property="og:description" content="Request budgets, edge caching, Worker memory, egress, WAF and bots, security baseline. One prompt installs them.">
+<meta property="og:image" content="https://five-dollar-stack.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same system as the home page: orange drench at both ends, night and paper in
+   between, square corners, 1px grout lines. Tokens copied from /index.html. */
+:root {
+  --orange: #f38020;       /* the drench; ink on it is 8:1 */
+  --orange-ink: #b44a05;   /* orange as text on paper, 5:1 */
+  --orange-glow: #ff9447;  /* orange as text on night */
+  --ink: #15110e;
+  --night: #15110e;
+  --night-2: #1f1a16;
+  --night-line: #3a332d;
+  --night-text: #f5f1ec;
+  --night-muted: #b3aaa1;
+  --paper: #f4f4f4;
+  --white: #ffffff;
+  --line: #d4d1cd;
+  --muted: #56504a;
+  --rival: #a29b94;
+  --rival-night: #5e5650;
+  --wide: "Archivo", "Arial Black", system-ui, sans-serif;
+  --body: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --s0: clamp(1rem, 0.97rem + 0.2vw, 1.1rem);
+  --s1: clamp(1.25rem, 1.12rem + 0.6vw, 1.6rem);
+  --s2: clamp(2.1rem, 1.3rem + 3.2vw, 4.2rem);
+  --s3: clamp(2.5rem, 1.1rem + 4.2vw, 4.9rem);
+  --side: clamp(18px, 4vw, 56px);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* iOS paints its bars and the overscroll from html/body: the page starts and ends orange. */
+html, body { background: var(--orange); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); font-size: var(--s0); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--wide); margin: 0; text-wrap: balance; }
+h2 { font-size: var(--s2); font-weight: 850; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.035em; max-width: 18ch; }
+h3 { font-size: var(--s1); font-weight: 800; font-stretch: 110%; line-height: 1.1; letter-spacing: -0.02em; }
+p { margin: 0; text-wrap: pretty; }
+code { font-family: var(--mono); font-size: 0.88em; }
+.num { font-variant-numeric: tabular-nums; }
+.nb { white-space: nowrap; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
+}
+section { padding-block: clamp(72px, 10vw, 140px); }
+.head { display: grid; gap: 22px; margin-bottom: clamp(40px, 6vw, 80px); }
+.lede { max-width: 60ch; font-size: var(--s1); line-height: 1.45; }
+
+/* worlds */
+.night { background: var(--night); color: var(--night-text); }
+.night .lede, .night .muted { color: var(--night-muted); }
+.paper { background: var(--paper); color: var(--ink); }
+.paper .lede, .paper .muted { color: var(--muted); }
+.drench { background: var(--orange); color: var(--ink); }
+
+/* buttons: square, heavy, like pegataxi */
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px;
+  font-family: var(--wide); font-weight: 800; font-stretch: 112%; font-size: var(--s-1);
+  text-decoration: none; border: 2px solid var(--ink); letter-spacing: 0.01em;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-ink { background: var(--ink); color: var(--orange); }
+.btn-line { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .btn-ink:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+  .btn-line:hover { background: var(--ink); color: var(--orange); }
+}
+.btn .arrow { transition: transform 0.18s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* nav */
+nav { padding-block: 20px; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-family: var(--wide); font-weight: 850; font-stretch: 115%; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+.brand-mark { width: 34px; height: 34px; background: var(--ink); color: var(--orange); display: grid; place-items: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+.nav-links { display: flex; gap: 26px; font-weight: 600; font-size: var(--s-1); }
+.nav-links a { text-decoration: none; }
+.nav-links a:hover { text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 120px); }
+.hero .wrap { display: grid; gap: 28px; }
+.kicker { font-family: var(--mono); font-size: var(--s-1); font-weight: 600; }
+.hero h1 { font-size: var(--s3); font-weight: 900; font-stretch: 112%; line-height: 0.92; letter-spacing: -0.04em; max-width: 16ch; }
+.hero h1 .hl { background: var(--ink); color: var(--orange); padding: 0 0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hero .lede { max-width: 52ch; font-weight: 500; }
+
+/* install */
+.install { display: grid; gap: 20px; }
+.install .head { margin-bottom: 12px; }
+.night code { color: var(--night-text); }
+.note { font-size: var(--s-1); color: var(--night-muted); margin-top: 12px; }
+.term { background: var(--night-2); color: #f1ece6; min-width: 0; border: 1px solid var(--night-line); }
+.term.prompt { border: 2px solid var(--orange); }
+.term-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; color: var(--night-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.term pre { margin: 0; padding: 20px; overflow-x: auto; font-family: var(--mono); font-size: 0.86rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term.prompt pre { font-size: clamp(0.86rem, 0.8rem + 0.25vw, 1rem); }
+.copy { font-family: var(--wide); font-weight: 800; font-stretch: 112%; font-size: 0.82rem; text-transform: none; letter-spacing: 0.01em; color: var(--ink); background: var(--orange); border: 0; padding: 8px 16px; cursor: pointer; min-height: 36px; }
+.copy:hover { background: var(--white); }
+
+/* skills: grout-lined like the parts on the home page */
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.part { background: var(--white); padding: clamp(22px, 2.6vw, 32px); display: grid; grid-template-rows: auto auto 1fr auto; gap: 12px; min-width: 0; scroll-margin-top: 20px; }
+.part:target { outline: 3px solid var(--orange); outline-offset: -3px; }
+.part-name { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.part-name strong { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: 2rem; line-height: 1; color: var(--orange-ink); letter-spacing: -0.04em; }
+.part-name a { text-decoration: none; min-width: 0; }
+.part-name code { color: var(--orange-ink); font-weight: 600; overflow-wrap: anywhere; }
+.part-name a:hover code { text-decoration: underline; text-underline-offset: 3px; }
+.part p { font-size: var(--s-1); color: var(--muted); }
+.part .incl { font-family: var(--mono); font-size: 0.76rem; color: var(--ink); padding-top: 12px; border-top: 1.5px dashed var(--line); }
+.part .incl span { text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange-ink); font-weight: 600; margin-right: 6px; }
+
+footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size: var(--s-1); font-weight: 600; padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 760px) { .parts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .nav-links a:not(.keep) { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .wrap > * { animation: rise 0.8s var(--ease) both; }
+  .hero .wrap > :nth-child(2) { animation-delay: 0.06s; }
+  .hero .wrap > :nth-child(3) { animation-delay: 0.12s; }
+  .hero .wrap > :nth-child(4) { animation-delay: 0.18s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+</style>
+</head>
+<body>
+
+<header class="drench">
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">$5</span>AI-Native Stack</a>
+    <div class="nav-links">
+      <a class="keep" href="/">The stack</a>
+      <a href="#install">Install</a>
+      <a href="#skills">The skills</a>
+      <a class="keep" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/tree/main/skills">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">Agent Skills · MIT · Claude Code and any agent that reads .claude/skills</p>
+    <h1>Run Workers in production without the <span class="hl">surprise bill</span>.</h1>
+    <p class="lede">Six skills your coding agent loads when it touches the risky parts: anything that fetches, caching, memory, bandwidth, WAF rules and trust boundaries. Each one comes from an outage or an invoice on a team running dozens of production storefronts on Cloudflare, rewritten as generic patterns. Nothing you need besides a Worker.</p>
+    <div class="ctas">
+      <a class="btn btn-ink" href="#install">Install in one prompt <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/tree/main/skills">Read them on GitHub</a>
+    </div>
+  </div>
+</section>
+</header>
+
+<main>
+<section class="night" id="install">
+  <div class="wrap install">
+    <div class="head">
+      <h2>Paste this into your agent.</h2>
+      <p class="lede">At the root of your project, in Claude Code or any coding agent that reads <code>.claude/skills</code>.</p>
+    </div>
+    <div class="term prompt">
+      <div class="term-bar"><span>Prompt</span><button class="copy" data-copy="prompt" type="button">Copy prompt</button></div>
+<pre id="prompt">Install the Cloudflare skills from https://github.com/vibegui/awesome-ai-native-cloudflare-app/tree/main/skills into this project: download the repo tarball, copy every folder under skills/ that has a SKILL.md into .claude/skills/ (create it if missing, overwrite older copies of the same skills, leave other skills alone), then list what you installed with each skill's one-line description.</pre>
+    </div>
+    <p class="note">Or do it yourself from the project root (use <code>~/.claude/skills</code> instead for every project on your machine):</p>
+    <div class="term">
+      <div class="term-bar"><span>zsh</span><button class="copy" data-copy="oneliner" type="button">Copy</button></div>
+<pre id="oneliner">mkdir -p .claude/skills &amp;&amp; curl -sL https://github.com/vibegui/awesome-ai-native-cloudflare-app/archive/refs/heads/main.tar.gz \
+  | tar -xz -C .claude/skills --strip-components=2 \
+    'awesome-ai-native-cloudflare-app-main/skills/cloudflare-*' \
+    'awesome-ai-native-cloudflare-app-main/skills/worker-*'</pre>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="skills">
+  <div class="wrap">
+    <div class="head">
+      <h2>Six skills, each written after something broke.</h2>
+      <p class="lede">The agent picks the right one from its description when the work calls for it. You don't have to remember they're there.</p>
+    </div>
+    <div class="parts">
+      <article class="part" id="cloudflare-request-budget">
+        <div class="part-name"><strong>01</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/cloudflare-request-budget/SKILL.md"><code>cloudflare-request-budget</code></a></div>
+        <h3>Before shipping anything that fetches</h3>
+        <p>Write down the worst case before it bites: requests per page view when every call fails, caps and a total budget per loop, cron-built snapshots served stale-while-revalidate, short negative caching, failed versus empty results, service bindings between your own Workers, per-caller rate limits.</p>
+        <p class="incl"><span>The smell</span> A home page doing ~1,000 upstream reads per visit, because nobody multiplied cards by sources.</p>
+      </article>
+      <article class="part" id="cloudflare-edge-caching">
+        <div class="part-name"><strong>02</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/cloudflare-edge-caching/SKILL.md"><code>cloudflare-edge-caching</code></a></div>
+        <h3>A page that should cache but doesn't</h3>
+        <p>Cache-Control per route, cache-key hygiene, the cookies, variants and Vary headers that silently turn a response into no-store, single-flight dedupe, and an in-memory SWR cache with LRU and TTL that stays correct.</p>
+        <p class="incl"><span>The smell</span> cf-cache-status says DYNAMIC on the page you thought was static.</p>
+      </article>
+      <article class="part" id="cloudflare-worker-memory">
+        <div class="part-name"><strong>03</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/cloudflare-worker-memory/SKILL.md"><code>cloudflare-worker-memory</code></a></div>
+        <h3>Error 1102, or a slower Worker after a deploy</h3>
+        <p>Where the 128 MB per isolate actually goes, measuring memory per deploy, moving big build-time data to KV, streaming instead of buffering, and the changes that look like memory fixes but aren't.</p>
+        <p class="incl"><span>The smell</span> A 9 MB JSON file in the bundle became ~14 MB of heap once parsed, plus the string.</p>
+      </article>
+      <article class="part" id="cloudflare-egress-audit">
+        <div class="part-name"><strong>04</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/cloudflare-egress-audit/SKILL.md"><code>cloudflare-egress-audit</code></a></div>
+        <h3>High bandwidth, low cache hit rate</h3>
+        <p>The traps that look cached in curl but miss for real traffic, trimming payloads before render and before cache, safe redirect caching, finding the one URL eating the bill.</p>
+        <p class="incl"><span>The smell</span> HIT in your terminal, MISS for every real visitor.</p>
+      </article>
+      <article class="part" id="cloudflare-waf-and-bots">
+        <div class="part-name"><strong>05</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/cloudflare-waf-and-bots/SKILL.md"><code>cloudflare-waf-and-bots</code></a></div>
+        <h3>Bots hammering a route, or touching WAF rules</h3>
+        <p>Investigate by path, ASN, user agent and bot score; log, then challenge, then block; expiry and alerts on every automatic block; never block your own services; the Rulesets API call that wipes a whole ruleset.</p>
+        <p class="incl"><span>The smell</span> A PUT with a partial body replaces the whole ruleset. That has taken a production zone's WAF down.</p>
+      </article>
+      <article class="part" id="worker-security-baseline">
+        <div class="part-name"><strong>06</strong><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/skills/worker-security-baseline/SKILL.md"><code>worker-security-baseline</code></a></div>
+        <h3>A route that spends money, holds a secret or guards /mcp</h3>
+        <p>Same-origin checks with Origin and Sec-Fetch-Site, the Rate Limiting binding, bounded input and fetch deadlines, SSRF allowlists for proxies, secrets via wrangler secret, token checks that fail closed.</p>
+        <p class="incl"><span>The smell</span> A paid route anyone on the internet can call in a loop.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="drench">
+  <div class="wrap">
+    <span>MIT licensed · part of <a href="/">the $5 AI-Native Stack</a></span>
+    <span><a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/tree/main/skills">Source on GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll("[data-copy]").forEach((btn) => {
+  const pre = document.getElementById(btn.dataset.copy);
+  const label = btn.textContent;
+  btn.addEventListener("click", () => {
+    navigator.clipboard.writeText(pre.innerText.trim()).then(
+      () => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = label), 1500); },
+      () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    );
+  });
+});
+</script>
+</body>
+</html>
