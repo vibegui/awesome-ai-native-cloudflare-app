@@ -141,22 +141,22 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 .night .cell strong { color: var(--night-text); }
 .paper .cell strong { color: var(--ink); }
 
-/* you / the agent's key */
-.who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+/* who does what: three roles */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3.4vw, 48px); }
 .col { display: grid; gap: 0; align-content: start; min-width: 0; }
-.col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
+.col-head { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 3px solid var(--night-text); }
 .col.agent .col-head { border-color: var(--orange); }
 .col-head h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 900; font-stretch: 118%; letter-spacing: -0.035em; }
-.col-head span { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+.col-head span { font-family: var(--mono); font-size: 0.76rem; color: var(--orange-glow); }
+.col-sub { padding: 16px 0 6px; font-size: var(--s-1); color: var(--night-muted); }
 .col ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-.col li { counter-increment: s; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.col li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--orange-ink); padding-top: 3px; }
-.col li b { font-weight: 700; }
-.col li .where { grid-column: 2; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+.col li { counter-increment: s; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--night-line); font-size: var(--s-1); color: var(--night-muted); }
+.col li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--orange-glow); padding-top: 2px; }
+.col li b { font-weight: 700; color: var(--night-text); }
+.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.flow { margin-top: clamp(40px, 5vw, 64px); }
+.flow .cell { gap: 8px; }
 
-/* what stays with you */
-.never { margin-top: clamp(32px, 4vw, 48px); padding: 16px 20px; background: var(--ink); color: var(--night-text); font-weight: 600; font-size: var(--s-1); }
-.never strong { color: var(--orange); }
 .settings { margin-top: clamp(32px, 4vw, 48px); }
 .settings dl { margin: 0; display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); border-top: 1.5px solid var(--ink); }
 .settings dt, .settings dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
@@ -176,10 +176,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
 @media (max-width: 960px) {
   .three { grid-template-columns: minmax(0, 1fr); }
-  .who { grid-template-columns: minmax(0, 1fr); }
+  .roles { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .two { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: minmax(0, 1fr); }
   .settings dl { grid-template-columns: minmax(0, 1fr); }
   .settings dt { border-bottom: 0; padding-bottom: 0; }
 }
@@ -219,7 +221,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     <div class="toc" role="navigation" aria-label="On this page">
       <a href="#why">01 Why one person is enough now</a>
       <a href="#build">02 What you can build</a>
-      <a href="#yours">03 What stays with you</a>
+      <a href="#roles">03 Who does what</a>
       <a href="#start">04 How to start</a>
     </div>
   </div>
@@ -248,7 +250,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <div class="cell">
         <span class="tag">You</span>
         <h3>Judgment and ownership</h3>
-        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. That list is short on purpose: <a href="#yours">see 03</a>.</p>
+        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. How the three split the work: <a href="#roles">see 03</a>.</p>
       </div>
     </div>
 
@@ -321,36 +323,56 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section class="paper" id="yours">
+<section class="night" id="roles">
   <div class="wrap">
     <div class="head">
-      <p class="kicker">03 · What stays with you</p>
-      <h2>Identity, money, ownership. The agent never gets those.</h2>
-      <p class="lede">Your agent can do almost all of the work. It cannot become you, and it shouldn't be able to.</p>
+      <p class="kicker">03 · Who does what</p>
+      <h2>Three roles. Each one does what it's best at.</h2>
+      <p class="lede">The trick to building alone is knowing who handles what. The infrastructure keeps the app up without being asked. The agent does the engineering. You make the calls only an owner can make.</p>
     </div>
-    <div class="who">
-      <div class="col you">
-        <div class="col-head"><h3>You keep</h3><span>only you</span></div>
+    <div class="roles">
+      <div class="col">
+        <div class="col-head"><h3>The infra</h3><span>Cloudflare · always on</span></div>
+        <p class="col-sub">What you get by deploying there, without lifting a finger.</p>
         <ol>
-          <li><span><b>The account.</b> Yours, in the company's name, with 2FA. One account per business, never the builder's.</span></li>
-          <li><span><b>The money.</b> You subscribe to Workers Paid and set a budget alert. A runaway loop shows up as money before it shows up as a complaint.</span></li>
-          <li><span><b>The domain.</b> Buy it at Cloudflare or point its nameservers there. Only the owner can prove it's theirs.</span></li>
-          <li><span><b>The yes.</b> Deleting anything, changing DNS on a live domain, making something public, touching billing: the agent writes the plan, you approve it.</span></li>
-          <li><span><b>Third-party keys.</b> Payment, model and messaging keys go in the dashboard or a hidden terminal prompt. Never in the chat.</span></li>
+          <li><span><b>Runs everywhere.</b> Your app is served from Cloudflare's network around the world, close to each visitor.</span></li>
+          <li><span><b>Scales by itself.</b> Ten visitors or a sudden spike: no servers to size, nothing to restart.</span></li>
+          <li><span><b>HTTPS and DDoS protection</b> come with the domain. Certificates renew on their own.</span></li>
+          <li><span><b>Backups.</b> D1 Time Travel restores the database to any minute of the last 30 days.</span></li>
+          <li><span><b>Secrets</b> are stored encrypted, out of your code and out of git.</span></li>
+          <li><span><b>Logs and rollback.</b> Every request can be traced, and the previous version is one command away.</span></li>
         </ol>
       </div>
       <div class="col agent">
-        <div class="col-head"><h3>The agent's key</h3><span>scoped, with an end date</span></div>
+        <div class="col-head"><h3>The agent</h3><span>Claude · your engineer</span></div>
+        <p class="col-sub">Claude Code with the <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">field guide</a> and the <a href="/skills/">skills</a>: it builds the way this stack is meant to be built.</p>
         <ol>
-          <li><span><b>An account-owned API token</b>, not your login. It belongs to the company, not to a person.</span><span class="where">Manage account → Account API tokens</span></li>
-          <li><span><b>Two of them:</b> <code>cf-read</code> for every day (sees everything, breaks nothing, 90 days) and <code>cf-write</code> when there is work to ship (from the Edit Cloudflare Workers template, 30 days).</span></li>
-          <li><span><b>Only this account, only this domain, always an expiry date.</b></span></li>
-          <li><span><b>It lives in your computer's keychain</b>, read into each command, never printed. The agent may show a secret's name and length, never its value.</span></li>
-          <li><span><b>The kill switch is yours:</b> roll or delete the token and the agent is out, in thirty seconds.</span></li>
+          <li><span><b>Writes the code</b>: pages, API, database tables, jobs, the admin.</span></li>
+          <li><span><b>Tests it</b> before you see it: type checks, tests, a preview URL it clicks through itself.</span></li>
+          <li><span><b>Deploys</b> once you say go, and checks the live site afterwards.</span></li>
+          <li><span><b>Reads the logs</b> when something breaks, finds the cause and ships the fix.</span></li>
+          <li><span><b>Operates day to day</b>: migrations, dependency updates, small changes you ask for in plain words.</span></li>
+          <li><span><b>Works with a key you gave it</b>, with limited powers. You can revoke it anytime.</span></li>
+        </ol>
+      </div>
+      <div class="col you">
+        <div class="col-head"><h3>You</h3><span>the owner · the decisions</span></div>
+        <p class="col-sub">The part that can't be delegated, and the part that makes it your business.</p>
+        <ol>
+          <li><span><b>Decide what to build</b>, for whom, and what comes first.</span></li>
+          <li><span><b>Own the account</b>, in the company's name. The agent works inside it with a key you issued.</span></li>
+          <li><span><b>Own the money</b>: the $5 plan, the model bill on your own key, a budget alert.</span></li>
+          <li><span><b>Own the domain</b>, bought at Cloudflare or pointed there.</span></li>
+          <li><span><b>Approve what goes live.</b> The agent shows you the preview and the plan; you say yes.</span></li>
         </ol>
       </div>
     </div>
-    <p class="never"><strong>Never the Global API Key.</strong> It is your whole user, forever. The step-by-step (permissions, keychain commands, renewal) is in <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself" style="color: var(--orange)">§14 of the field guide</a>, written for your agent to follow.</p>
+    <div class="grout four flow" aria-label="How a change ships">
+      <div class="cell"><span class="tag">1 · You</span><p>Describe the change in plain words.</p></div>
+      <div class="cell"><span class="tag">2 · The agent</span><p>Builds it, tests it, puts it on a preview URL.</p></div>
+      <div class="cell"><span class="tag">3 · You</span><p>Look at the preview and approve.</p></div>
+      <div class="cell lead"><span class="tag">4 · The infra</span><p>Serves it worldwide, keeps it up, keeps the backups.</p></div>
+    </div>
   </div>
 </section>
 

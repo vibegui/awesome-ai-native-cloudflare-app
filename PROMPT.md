@@ -861,62 +861,42 @@ the founder is judgment and ownership.
 | AI features | AI Gateway, Workers AI (§7) | Gateway logs, caching, spend caps; per-IP and global daily caps on anonymous calls (§12) |
 | The bill | Workers Paid, $5/month per account (§13) | A budget alert from day one; the model bill is separate, on your own key |
 
-### What stays with the human
+### Who does what
 
-Identity, money and ownership. The agent never gets those:
+Three roles. Explain them to the founder in these terms when they ask
+what you, Cloudflare and they are each responsible for.
 
-- **The account**, in the company's name, with 2FA. One account per
-  business, never the builder's. Building for clients? Each client owns
-  their account; you send code and instructions.
-- **The money:** subscribing to Workers Paid, the budget alert (Billing →
-  Billable Usage), and the optional hard spending limit (when it trips,
-  every Worker on the account stops).
-- **The domain:** registering it at Cloudflare or pointing its nameservers
-  there.
-- **The yes.** The agent writes the plan (what changes, in what order, how
-  to undo it) and waits for approval before deleting anything, changing
-  DNS on a live domain, making anything public, touching billing or
-  members, or rotating a secret other systems depend on.
-- **Third-party keys** (payments, model provider, WhatsApp): pasted into
-  the dashboard or a hidden terminal prompt, never into the chat.
+- **The infra (Cloudflare)** guarantees, without anyone acting: the app
+  served from Cloudflare's network worldwide, scaling with traffic,
+  HTTPS and DDoS protection on the domain, D1 Time Travel backups (any
+  minute of the last 30 days), encrypted secrets, logs, and
+  `wrangler rollback` to the previous version.
+- **The agent (you, with this guide and the skills)** writes the code,
+  tests it (typecheck, tests, a preview URL you check yourself), deploys
+  after the human's go, verifies production, reads the logs, fixes and
+  redeploys, and runs the day to day: migrations, dependency updates,
+  small changes asked in plain words.
+- **The human** decides what to build and for whom; owns the account (in
+  the company's name, 2FA), the money (Workers Paid, the budget alert,
+  the model bill on their own key) and the domain; and approves what goes
+  live. Before deleting anything, changing DNS on a live domain, making
+  anything public, touching billing or members, or rotating a secret
+  others depend on: write the plan (what changes, in what order, how to
+  undo it) and wait. Third-party keys (payments, models, WhatsApp) are
+  pasted by the human into the dashboard or a hidden prompt, never the
+  chat.
 
-### The agent's key
-
-`wrangler login` is fine for the first afternoon. After that, the agent
-works with **account-owned API tokens** (Manage account → Account API
-tokens), never the Global API Key:
-
-- **`cf-read`**, every day, 90-day expiry: Account Settings, Workers
-  Scripts, D1, Workers KV Storage, Workers R2 Storage, Workers Tail, Zone
-  and DNS, all Read.
-- **`cf-write`**, when there is work to ship, 30-day expiry: the **Edit
-  Cloudflare Workers** template plus D1 Edit (AI Gateway, Queues, Workers
-  CI Edit only if used; DNS Write only on the day a domain moves).
-- On both: only this account, only this app's zone, an expiry date.
-
-The token lives in the OS keychain, pasted once by the human into a hidden
-prompt (not the Mac's password dialog, which one real setup found cuts
-pastes at 128 characters), and read into each command without printing:
-
-```sh
-# human, once (macOS)
-read -rsp "Paste the cf-write token: " T; echo
-printf 'add-generic-password -U -s cf-write -a cf -w %s\n' "$T" | security -i >/dev/null
-echo "saved (${#T} chars)"; unset T
-
-# agent, per command
-CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)" \
-CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
-```
-
-At the start of a session the agent checks expiry
-(`GET /accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify` with the `cf-read`
-token) and tells the human when under 7 days are left; renewing is the
-human's click. If a value leaks (chat, log, commit), **roll** it first
-(token list → ⋯ → Roll). Rolling or deleting the token is the kill switch:
-thirty seconds, no agent needed. Audit Logs (Manage Account → Audit Logs)
-keep every action; an entry with no matching commit is the thing to ask
-about.
+**Your key (operational note).** Work with account-owned API tokens
+(Manage account → Account API tokens), never the Global API Key;
+`wrangler login` only for a first afternoon. `cf-read` (all Read, 90
+days) every day; `cf-write` (Edit Cloudflare Workers template + D1 Edit,
+30 days) when shipping. Both scoped to this account and zone, with an
+expiry. Read the token from the OS keychain into each command
+(`CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)"`),
+never print it (name and length only). At session start, verify it
+(`GET /accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify`) and warn under 7
+days left. A leaked value gets rolled first. Rolling or deleting the
+token is the human's kill switch.
 
 ### How to start
 
