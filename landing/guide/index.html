@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloudflare for founders: build it yourself · $5 AI-Native Stack</title>
+<meta name="description" content="For founders: what one person can now build and run, robustly, with Cloudflare's abstractions and a well-configured Claude. The app, the database, payments, email, the admin, the jobs, for $5 a month.">
+<meta name="theme-color" content="#f38020">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://five-dollar-stack.pages.dev/guide/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://five-dollar-stack.pages.dev/guide/">
+<meta property="og:title" content="Cloudflare for founders: you can build something robust by yourself">
+<meta property="og:description" content="Good infrastructure abstractions removed the ops team. A well-configured Claude writes the code. What one founder can build and run alone, and what stays with you.">
+<meta property="og:image" content="https://five-dollar-stack.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same system as the home page and /skills/: orange drench at both ends, night
+   and paper in between, square corners, 1px grout lines. Tokens copied. */
+:root {
+  --orange: #f38020;
+  --orange-ink: #b44a05;
+  --orange-glow: #ff9447;
+  --ink: #15110e;
+  --night: #15110e;
+  --night-2: #1f1a16;
+  --night-line: #3a332d;
+  --night-text: #f5f1ec;
+  --night-muted: #b3aaa1;
+  --paper: #f4f4f4;
+  --white: #ffffff;
+  --line: #d4d1cd;
+  --muted: #56504a;
+  --wide: "Archivo", "Arial Black", system-ui, sans-serif;
+  --body: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --s-1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --s0: clamp(1rem, 0.97rem + 0.2vw, 1.1rem);
+  --s1: clamp(1.25rem, 1.12rem + 0.6vw, 1.6rem);
+  --s2: clamp(2.1rem, 1.3rem + 3.2vw, 4.2rem);
+  --s3: clamp(2.5rem, 1.1rem + 4.2vw, 4.9rem);
+  --side: clamp(18px, 4vw, 56px);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* iOS paints its bars and the overscroll from html/body: the page starts and ends orange. */
+html, body { background: var(--orange); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--body); font-size: var(--s0); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--wide); margin: 0; text-wrap: balance; }
+h2 { font-size: var(--s2); font-weight: 850; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.035em; max-width: 18ch; }
+h3 { font-size: var(--s1); font-weight: 800; font-stretch: 110%; line-height: 1.1; letter-spacing: -0.02em; }
+p { margin: 0; text-wrap: pretty; }
+ul { margin: 0; padding: 0; list-style: none; }
+code { font-family: var(--mono); font-size: 0.88em; overflow-wrap: anywhere; }
+.wrap {
+  max-width: 1280px; margin: 0 auto;
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--side), env(safe-area-inset-right, 0px));
+}
+section { padding-block: clamp(72px, 10vw, 140px); }
+.head { display: grid; gap: 22px; margin-bottom: clamp(40px, 6vw, 80px); }
+.lede { max-width: 60ch; font-size: var(--s1); line-height: 1.45; }
+.kicker { font-family: var(--mono); font-size: var(--s-1); font-weight: 600; }
+
+/* worlds */
+.night { background: var(--night); color: var(--night-text); }
+.night .lede, .night .muted { color: var(--night-muted); }
+.night .kicker { color: var(--orange-glow); }
+.paper { background: var(--paper); color: var(--ink); }
+.paper .lede, .paper .muted { color: var(--muted); }
+.paper .kicker { color: var(--orange-ink); }
+.drench { background: var(--orange); color: var(--ink); }
+
+/* buttons */
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px;
+  font-family: var(--wide); font-weight: 800; font-stretch: 112%; font-size: var(--s-1);
+  text-decoration: none; border: 2px solid var(--ink); letter-spacing: 0.01em;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-ink { background: var(--ink); color: var(--orange); }
+.btn-line { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .btn-ink:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+  .btn-line:hover { background: var(--ink); color: var(--orange); }
+}
+.btn .arrow { transition: transform 0.18s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+/* nav */
+nav { padding-block: 20px; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-family: var(--wide); font-weight: 850; font-stretch: 115%; font-size: 1.05rem; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+.brand-mark { width: 34px; height: 34px; background: var(--ink); color: var(--orange); display: grid; place-items: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 600; }
+.nav-links { display: flex; gap: 26px; font-weight: 600; font-size: var(--s-1); }
+.nav-links a { text-decoration: none; }
+.nav-links a:hover, .nav-links a[aria-current] { text-decoration: underline; }
+
+/* hero */
+.hero { padding-block: clamp(28px, 5vw, 64px) clamp(72px, 9vw, 120px); }
+.hero .wrap { display: grid; gap: 28px; }
+.hero h1 { font-size: var(--s3); font-weight: 900; font-stretch: 112%; line-height: 0.92; letter-spacing: -0.04em; max-width: 16ch; }
+.hero h1 .hl { background: var(--ink); color: var(--orange); padding: 0 0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hero .lede { max-width: 54ch; font-weight: 500; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 22px; font-family: var(--mono); font-size: var(--s-1); font-weight: 600; padding-top: 20px; border-top: 1.5px solid var(--ink); }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* grout grids: cells separated by 1px lines */
+.grout { display: grid; gap: 1px; border: 1px solid; }
+.night .grout { background: var(--night-line); border-color: var(--night-line); }
+.paper .grout { background: var(--line); border-color: var(--line); }
+.cell { padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.night .cell { background: var(--night); }
+.paper .cell { background: var(--white); }
+.cell p, .cell li { font-size: var(--s-1); }
+.night .cell p { color: var(--night-muted); }
+.paper .cell p { color: var(--muted); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tag { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.night .tag { color: var(--orange-glow); }
+.paper .tag { color: var(--orange-ink); }
+.price { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(2.6rem, 1.8rem + 3vw, 4.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--orange); }
+.price small { font-size: 0.32em; font-weight: 700; letter-spacing: 0; font-stretch: 100%; color: var(--night-muted); }
+.cell.lead { background: var(--night-2); }
+.paper .cell.lead { background: var(--night); color: var(--night-text); }
+.paper .cell.lead p { color: var(--night-muted); }
+.paper .cell.lead .tag { color: var(--orange-glow); }
+.night .cell strong { color: var(--night-text); }
+.paper .cell strong { color: var(--ink); }
+
+/* who does what: three roles */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3.4vw, 48px); }
+.col { display: grid; gap: 0; align-content: start; min-width: 0; }
+.col-head { display: grid; gap: 6px; padding-bottom: 14px; border-bottom: 3px solid var(--night-text); }
+.col.agent .col-head { border-color: var(--orange); }
+.col-head h3 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 900; font-stretch: 118%; letter-spacing: -0.035em; }
+.col-head span { font-family: var(--mono); font-size: 0.76rem; color: var(--orange-glow); }
+.col-sub { padding: 16px 0 6px; font-size: var(--s-1); color: var(--night-muted); }
+.col ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.col li { counter-increment: s; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--night-line); font-size: var(--s-1); color: var(--night-muted); }
+.col li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--orange-glow); padding-top: 2px; }
+.col li b { font-weight: 700; color: var(--night-text); }
+.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.flow { margin-top: clamp(40px, 5vw, 64px); }
+.flow .cell { gap: 8px; }
+
+.settings { margin-top: clamp(32px, 4vw, 48px); }
+.settings dl { margin: 0; display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); border-top: 1.5px solid var(--ink); }
+.settings dt, .settings dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
+.settings dt { font-weight: 700; padding-right: 16px; }
+.settings dd { color: var(--muted); }
+.night .settings dl { border-top-color: var(--orange); }
+.night .settings dt, .night .settings dd { border-bottom-color: var(--night-line); }
+.night .settings dd { color: var(--night-muted); }
+.night .settings code { color: var(--night-text); }
+
+
+/* close */
+.close h2 { max-width: 16ch; }
+.close .lede { max-width: 56ch; font-weight: 500; }
+footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size: var(--s-1); font-weight: 600; padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .three { grid-template-columns: minmax(0, 1fr); }
+  .roles { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: minmax(0, 1fr); }
+  .settings dl { grid-template-columns: minmax(0, 1fr); }
+  .settings dt { border-bottom: 0; padding-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .nav-links a:not(.keep) { display: none; } .brand, .nav-links a { white-space: nowrap; } .nav-links { gap: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .wrap > * { animation: rise 0.8s var(--ease) both; }
+  .hero .wrap > :nth-child(2) { animation-delay: 0.06s; }
+  .hero .wrap > :nth-child(3) { animation-delay: 0.12s; }
+  .hero .wrap > :nth-child(4) { animation-delay: 0.18s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+</style>
+</head>
+<body>
+
+<header class="drench">
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">$5</span>AI-Native Stack</a>
+    <div class="nav-links">
+      <a href="/">The stack</a>
+      <a class="keep" href="/guide/" aria-current="page">Guide</a>
+      <a class="keep" href="/skills/">Skills</a>
+      <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker">Guide · for founders</p>
+    <h1>You can build something robust <span class="hl">by yourself</span>.</h1>
+    <p class="lede">Not a demo. A real app with a database, sign-in, payments, email, an admin and scheduled jobs, with backups, rate limits and a bill you can predict. Two things made that a one-person job: infrastructure with good abstractions, and a coding agent configured to use them well.</p>
+    <div class="toc" role="navigation" aria-label="On this page">
+      <a href="#why">01 Why one person is enough now</a>
+      <a href="#build">02 What you can build</a>
+      <a href="#roles">03 Who does what</a>
+      <a href="#start">04 How to start</a>
+    </div>
+  </div>
+</section>
+</header>
+
+<main>
+<section class="night" id="why">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">01 · Why one person is enough now</p>
+      <h2>The ops team became config. The code became a conversation.</h2>
+      <p class="lede">A robust app used to need people for servers, databases, deploys, security and on-call. Most of that work is now a line in a config file, and the rest is code an agent writes, runs and fixes.</p>
+    </div>
+    <div class="grout three">
+      <div class="cell lead">
+        <span class="tag">The infrastructure</span>
+        <h3>Cloudflare's abstractions</h3>
+        <p>One Worker serves the site, the API, the webhooks and the cron jobs. The database, file storage, queues, secrets, rate limits, logs and sign-in are <strong>bindings you declare</strong>, not servers you patch. Nothing to keep alive at 3am.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">The builder</span>
+        <h3>A well-configured Claude</h3>
+        <p>Claude Code with this repo's <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">field guide</a> as its instructions and the <a href="/skills/">skills</a> installed. It knows the patterns, the gotchas and what broke in production before, so it doesn't relearn them on your app. It deploys, reads the logs, fixes and redeploys.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">You</span>
+        <h3>Judgment and ownership</h3>
+        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. How the three split the work: <a href="#roles">see 03</a>.</p>
+      </div>
+    </div>
+
+    <div class="settings swap">
+      <dl>
+        <dt>Servers and deploys</dt><dd>One Worker. Push to <code>main</code> deploys it worldwide; every pull request gets its own preview URL.</dd>
+        <dt>Database and backups</dt><dd>D1, with Time Travel: restore the database to any minute of the last 30 days.</dd>
+        <dt>Security for the admin</dt><dd>Cloudflare Access in front of human-only routes, or an admin that lives inside your chat room as an MCP App.</dd>
+        <dt>Abuse and runaway costs</dt><dd>A rate-limit binding per IP, Turnstile on forms, spend caps on AI calls, a budget alert on the account.</dd>
+        <dt>On-call and debugging</dt><dd>Logs on by default. The agent reads them, finds the error, ships the fix.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="build">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">02 · What you can build</p>
+      <h2>A whole business app, one founder, one Worker.</h2>
+      <p class="lede">Each part maps to a Cloudflare piece, and each has a concrete meaning for "robust". The field guide tells your agent how to build every one of them.</p>
+    </div>
+    <div class="grout three">
+      <div class="cell">
+        <span class="tag">Workers · Hono · React</span>
+        <h3>The app</h3>
+        <p>Site and API from the same origin. <strong>Robust:</strong> deploy on push, a preview per pull request, roll back to the previous version in one command.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">D1 · KV · R2</span>
+        <h3>The data</h3>
+        <p>SQL for what you query, KV for sessions and config, R2 for files with no egress fees. <strong>Robust:</strong> numbered migrations in git, Time Travel restores for D1.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Access · signed cookies</span>
+        <h3>Sign-in</h3>
+        <p>Cloudflare Access for you and your team; a signed <code>HttpOnly</code> cookie for customers. <strong>Robust:</strong> the app verifies the token's signature, never trusts an email header.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Worker routes · Queues</span>
+        <h3>Payments and webhooks</h3>
+        <p>A payment provider's hosted checkout, its webhooks into your Worker. <strong>Robust:</strong> verify the signature on the raw body before acting, retry through a queue, never charge twice.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Email Sending · Routing</span>
+        <h3>Email</h3>
+        <p>Receipts, sign-in links, an inbound address. <strong>Robust:</strong> the sender records live in your DNS, next to everything else, so nothing gets lost when you move.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">MCP · MCP Apps</span>
+        <h3>The admin</h3>
+        <p>Your app's tools as an MCP server, and its admin screens pinned in your project's <a href="https://www.decocms.com/en/chat">deco.chat</a> room. <strong>Robust:</strong> people and agents use the same tools; anything that touches the outside world only drafts.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Cron triggers · Workflows</span>
+        <h3>Scheduled jobs</h3>
+        <p>Nightly reports, reminders, syncs, in the same Worker. <strong>Robust:</strong> every job has a cap on attempts and a budget; failures are logged, not retried forever.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">AI Gateway · Workers AI</span>
+        <h3>AI features</h3>
+        <p>Any model through one gateway, with your own key. <strong>Robust:</strong> logs, caching and spend caps at the gateway, plus a per-IP and a global daily cap on anything anonymous.</p>
+      </div>
+      <div class="cell lead">
+        <span class="tag">The bill</span>
+        <div class="price">$5<small> / month per account</small></div>
+        <p>Workers Paid covers the whole stack; usage past the included amounts costs cents (<a href="/#parts">what's included</a>). The AI model bill is separate, on your own key. A budget alert from day one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="roles">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">03 · Who does what</p>
+      <h2>Three roles. Each one does what it's best at.</h2>
+      <p class="lede">The trick to building alone is knowing who handles what. The infrastructure keeps the app up without being asked. The agent does the engineering. You make the calls only an owner can make.</p>
+    </div>
+    <div class="roles">
+      <div class="col">
+        <div class="col-head"><h3>The infra</h3><span>Cloudflare · always on</span></div>
+        <p class="col-sub">What you get by deploying there, without lifting a finger.</p>
+        <ol>
+          <li><span><b>Runs everywhere.</b> Your app is served from Cloudflare's network around the world, close to each visitor.</span></li>
+          <li><span><b>Scales by itself.</b> Ten visitors or a sudden spike: no servers to size, nothing to restart.</span></li>
+          <li><span><b>HTTPS and DDoS protection</b> come with the domain. Certificates renew on their own.</span></li>
+          <li><span><b>Backups.</b> D1 Time Travel restores the database to any minute of the last 30 days.</span></li>
+          <li><span><b>Secrets</b> are stored encrypted, out of your code and out of git.</span></li>
+          <li><span><b>Logs and rollback.</b> Every request can be traced, and the previous version is one command away.</span></li>
+        </ol>
+      </div>
+      <div class="col agent">
+        <div class="col-head"><h3>The agent</h3><span>Claude · your engineer</span></div>
+        <p class="col-sub">Claude Code with the <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">field guide</a> and the <a href="/skills/">skills</a>: it builds the way this stack is meant to be built.</p>
+        <ol>
+          <li><span><b>Writes the code</b>: pages, API, database tables, jobs, the admin.</span></li>
+          <li><span><b>Tests it</b> before you see it: type checks, tests, a preview URL it clicks through itself.</span></li>
+          <li><span><b>Deploys</b> once you say go, and checks the live site afterwards.</span></li>
+          <li><span><b>Reads the logs</b> when something breaks, finds the cause and ships the fix.</span></li>
+          <li><span><b>Operates day to day</b>: migrations, dependency updates, small changes you ask for in plain words.</span></li>
+          <li><span><b>Works with a key you gave it</b>, with limited powers. You can revoke it anytime.</span></li>
+        </ol>
+      </div>
+      <div class="col you">
+        <div class="col-head"><h3>You</h3><span>the owner · the decisions</span></div>
+        <p class="col-sub">The part that can't be delegated, and the part that makes it your business.</p>
+        <ol>
+          <li><span><b>Decide what to build</b>, for whom, and what comes first.</span></li>
+          <li><span><b>Own the account</b>, in the company's name. The agent works inside it with a key you issued.</span></li>
+          <li><span><b>Own the money</b>: the $5 plan, the model bill on your own key, a budget alert.</span></li>
+          <li><span><b>Own the domain</b>, bought at Cloudflare or pointed there.</span></li>
+          <li><span><b>Approve what goes live.</b> The agent shows you the preview and the plan; you say yes.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="grout four flow" aria-label="How a change ships">
+      <div class="cell"><span class="tag">1 · You</span><p>Describe the change in plain words.</p></div>
+      <div class="cell"><span class="tag">2 · The agent</span><p>Builds it, tests it, puts it on a preview URL.</p></div>
+      <div class="cell"><span class="tag">3 · You</span><p>Look at the preview and approve.</p></div>
+      <div class="cell lead"><span class="tag">4 · The infra</span><p>Serves it worldwide, keeps it up, keeps the backups.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="drench close" id="start">
+  <div class="wrap">
+    <div class="head" style="margin-bottom: 0">
+      <p class="kicker">04 · How to start</p>
+      <h2>Configure your Claude. Then build.</h2>
+      <p class="lede">Open Claude Code in an empty repo. Give it the field guide as its instructions, install the skills, and describe the app you want. It asks for the few things that are yours and does the rest. When something in the guide is wrong or missing, it drafts an issue for you to post.</p>
+      <div class="ctas">
+        <a class="btn btn-ink" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">Read the field guide <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="/skills/">Install the skills</a>
+        <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/CONTRIBUTING.md">Contribute back</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="drench">
+  <div class="wrap">
+    <span>MIT licensed · part of <a href="/">the $5 AI-Native Stack</a></span>
+    <span>Cloudflare features checked Dec 2026</span>
+  </div>
+</footer>
+</body>
+</html>

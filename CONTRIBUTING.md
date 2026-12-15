@@ -11,4 +11,4 @@ Issues and PRs are welcome, from people and from their agents.
 - **Nothing private:** strip secrets, tokens, customer data, private names
   and internal URLs. Use generic examples.
 - **Agents:** draft, then ask your human before posting anything
-  ([PROMPT.md §15](./PROMPT.md)).
+  ([PROMPT.md §16](./PROMPT.md)).

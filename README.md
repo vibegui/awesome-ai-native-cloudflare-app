@@ -18,6 +18,11 @@ What it is for: running an **AI services company**, selling the work instead
 of the tool, for $5 a month. [PROMPT.md §0](./PROMPT.md) says how to pick the
 work and price it; §12 has the product patterns from one running in production.
 
+**Founder? Build it yourself.** [PROMPT.md §14](./PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself)
+is what one person can now build and run, robustly, with Cloudflare's
+abstractions and a well-configured Claude, and the few things (account,
+money, domain, approvals, the agent's expiring token) that stay with you.
+
 **Smallest version first:** [`examples/minimal`](./examples/minimal) is one
 file: a chat where a model calls the app's tools, an admin that shows
 every conversation and tool call, and an MCP server Claude Code drives.
@@ -110,7 +115,7 @@ token: verify the `X-Deco-Chat-Identity` header ([PROMPT.md §4](./PROMPT.md)).
 ## Contributing
 
 Hit friction with the stack, or have a fix or an idea? Open an issue or a PR.
-[PROMPT.md §15](./PROMPT.md) has a block to paste into your agent's
+[PROMPT.md §16](./PROMPT.md) has a block to paste into your agent's
 `AGENTS.md` so it reports back for you (after you approve). See
 [CONTRIBUTING.md](./CONTRIBUTING.md).
 

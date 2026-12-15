@@ -835,10 +835,85 @@ account) are a design option instead of a line item.
 
 ---
 
-## 14. Build checklist for a new app
+## 14. Cloudflare for founders: what you can build yourself
+
+For the founder who isn't an engineer, and for the agent working with
+one. The point: **one person can now build and run something robust.**
+Two things made that true. Infrastructure with good abstractions turned
+the ops team into config: one Worker serves the site, the API, the
+webhooks and the crons, and the database, storage, queues, secrets, rate
+limits, logs and sign-in are bindings you declare, not servers you patch.
+And a coding agent configured with this guide and the skills writes the
+code, deploys it, reads the logs and fixes what breaks. What's left for
+the founder is judgment and ownership.
+
+### What one founder can build, and what "robust" means for each
+
+| Part | Cloudflare piece | Robust means |
+|---|---|---|
+| The app | Worker + Hono + React (§2) | Push deploys, a preview per PR, `wrangler rollback` to the last version |
+| The data | D1, KV, R2 (§1) | Numbered migrations in git; D1 Time Travel restores any minute of the last 30 days |
+| Sign-in | Cloudflare Access for staff; HMAC cookie for customers (§12) | Verify the signature (and `aud`), never trust an email header |
+| Payments, webhooks | A provider's hosted checkout → a Worker route → Queues | Verify the signature on the raw body first; idempotent handling; retries through the queue (§6) |
+| Email | Email Sending / Routing | Sender records live in the same DNS zone as everything else |
+| The admin | MCP server + MCP App pinned in the deco.chat room (§3, §4) | Humans and agents share the same tools; tools that touch the world only draft |
+| Scheduled jobs | Cron triggers, Workflows | Capped attempts and a budget per run; failures logged, not retried forever (§11) |
+| AI features | AI Gateway, Workers AI (§7) | Gateway logs, caching, spend caps; per-IP and global daily caps on anonymous calls (§12) |
+| The bill | Workers Paid, $5/month per account (§13) | A budget alert from day one; the model bill is separate, on your own key |
+
+### Who does what
+
+Three roles. Explain them to the founder in these terms when they ask
+what you, Cloudflare and they are each responsible for.
+
+- **The infra (Cloudflare)** guarantees, without anyone acting: the app
+  served from Cloudflare's network worldwide, scaling with traffic,
+  HTTPS and DDoS protection on the domain, D1 Time Travel backups (any
+  minute of the last 30 days), encrypted secrets, logs, and
+  `wrangler rollback` to the previous version.
+- **The agent (you, with this guide and the skills)** writes the code,
+  tests it (typecheck, tests, a preview URL you check yourself), deploys
+  after the human's go, verifies production, reads the logs, fixes and
+  redeploys, and runs the day to day: migrations, dependency updates,
+  small changes asked in plain words.
+- **The human** decides what to build and for whom; owns the account (in
+  the company's name, 2FA), the money (Workers Paid, the budget alert,
+  the model bill on their own key) and the domain; and approves what goes
+  live. Before deleting anything, changing DNS on a live domain, making
+  anything public, touching billing or members, or rotating a secret
+  others depend on: write the plan (what changes, in what order, how to
+  undo it) and wait. Third-party keys (payments, models, WhatsApp) are
+  pasted by the human into the dashboard or a hidden prompt, never the
+  chat.
+
+**Your key (operational note).** Work with account-owned API tokens
+(Manage account → Account API tokens), never the Global API Key;
+`wrangler login` only for a first afternoon. `cf-read` (all Read, 90
+days) every day; `cf-write` (Edit Cloudflare Workers template + D1 Edit,
+30 days) when shipping. Both scoped to this account and zone, with an
+expiry. Read the token from the OS keychain into each command
+(`CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)"`),
+never print it (name and length only). At session start, verify it
+(`GET /accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify`) and warn under 7
+days left. A leaked value gets rolled first. Rolling or deleting the
+token is the human's kill switch.
+
+### How to start
+
+Open Claude Code in an empty repo, put this file in as `CLAUDE.md`,
+install the skills (`skills/`, or five-dollar-stack.pages.dev/skills/),
+and describe the app. §15 is the checklist; §16 is how to report what
+was wrong or missing. The same material, for humans, is at
+five-dollar-stack.pages.dev/guide/.
+
+---
+
+## 15. Build checklist for a new app
 
 ```
 [ ] bun create vite (React+TS) → collapse into the folder shape in §2
+[ ] Human: Cloudflare account, 2FA, Workers Paid, budget alert, domain;
+    agent gets expiring cf-read / cf-write tokens from the keychain (§14)
 [ ] wrangler.jsonc: name, main, nodejs_compat, Text rules, observability
 [ ] env.ts mirroring every binding/var/secret
 [ ] Hono app: /healthz first, then routes
@@ -860,7 +935,7 @@ account) are a design option instead of a line item.
 [ ] Name the unit of work you sell and its cost (tokens + human minutes)
 [ ] Anonymous model calls: per-IP and global daily caps
 [ ] Set 1-3 goals via goal_set; connect Claude Code; let it run the loop
-[ ] Paste the §15 contribute-back block into AGENTS.md; report friction
+[ ] Paste the §16 contribute-back block into AGENTS.md; report friction
     with the stack as issues/PRs (human approves before posting)
 ```
 
@@ -870,7 +945,7 @@ like it. Ship.
 
 ---
 
-## 15. Improve the stack itself: contribute back
+## 16. Improve the stack itself: contribute back
 
 This guide gets better only when the people (and agents) using it report
 where it hurt. Paste this into your project's `AGENTS.md` / `CLAUDE.md`:
