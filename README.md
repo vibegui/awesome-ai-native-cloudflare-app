@@ -18,9 +18,10 @@ What it is for: running an **AI services company**, selling the work instead
 of the tool, for $5 a month. [PROMPT.md §0](./PROMPT.md) says how to pick the
 work and price it; §12 has the product patterns from one running in production.
 
-**Not a developer?** [PROMPT.md §14](./PROMPT.md) is Cloudflare for humans:
-what you buy, the clicks only you can make, what your agent does after, and
-how to give it an expiring, revocable token instead of your password.
+**Founder? Build it yourself.** [PROMPT.md §14](./PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself)
+is what one person can now build and run, robustly, with Cloudflare's
+abstractions and a well-configured Claude, and the few things (account,
+money, domain, approvals, the agent's expiring token) that stay with you.
 
 **Smallest version first:** [`examples/minimal`](./examples/minimal) is one
 file: a chat where a model calls the app's tools, an admin that shows

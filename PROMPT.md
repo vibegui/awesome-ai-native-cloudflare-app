@@ -835,172 +835,88 @@ account) are a design option instead of a line item.
 
 ---
 
-## 14. Cloudflare for humans: the account, the money, the agent's keys
+## 14. Cloudflare for founders: what you can build yourself
 
-For the founder who doesn't code and has an agent that does. Your agent
-can do almost all of the work; it cannot become you. Dashboard paths below
-are as of Dec 2026 and Cloudflare moves them: if one is gone, search the
-dashboard for the page name.
+For the founder who isn't an engineer, and for the agent working with
+one. The point: **one person can now build and run something robust.**
+Two things made that true. Infrastructure with good abstractions turned
+the ops team into config: one Worker serves the site, the API, the
+webhooks and the crons, and the database, storage, queues, secrets, rate
+limits, logs and sign-in are bindings you declare, not servers you patch.
+And a coding agent configured with this guide and the skills writes the
+code, deploys it, reads the logs and fixes what breaks. What's left for
+the founder is judgment and ownership.
 
-### What you're buying
+### What one founder can build, and what "robust" means for each
 
-- **A Cloudflare account.** Free to open. It belongs to your company, not
-  to whoever builds the app: one account per business, owned by you.
-- **The Workers Paid plan: $5/month per account**, the whole stack (§13
-  lists what's included). The Free plan works for trying things (100k
-  requests a day, 10 ms CPU per request), then stops at its limits.
-  Paid: card (Visa, Mastercard, Amex…), PayPal, Apple Pay, Google Pay.
-- **What costs extra:** usage past the included amounts, in cents
-  (§13; live numbers at developers.cloudflare.com/workers/platform/pricing),
-  and your domain. The AI model bill is separate: your key at
-  OpenRouter or a model provider, through AI Gateway.
-- **A domain.** Either register it at Cloudflare (Domain Registration →
-  Register domains; sold at cost, and it then must use Cloudflare's
-  nameservers), or keep it where it is and point its **nameservers** to
-  Cloudflare (Domains → Onboard a domain). Transfers need the domain to be
-  at least 60 days old and untouched for 60 days.
-- **Money guards, set on day one:** a budget alert (Manage Account →
-  Billing → Billable Usage → Create budget alert; email only), and if you
-  want a hard stop, a spending limit (Billing → Spend Management →
-  Workers). The hard stop is real: when it trips, every Worker on the
-  account stops. Pick the alert unless a runaway bill scares you more than
-  a dark site.
-
-### Who does what
-
-| Step | Who | Where |
+| Part | Cloudflare piece | Robust means |
 |---|---|---|
-| Create the account, verify the email | **you only** | cloudflare.com → Sign up |
-| Turn on 2FA (security key or authenticator app) | **you only** | My Profile → Authentication |
-| Subscribe to Workers Paid, add the card | **you only** | Workers & Pages → plans (path moves: search "Workers plans") |
-| Budget alert / spending limit | **you only** | Billing (above) |
-| Prove you own the domain: change nameservers at your old registrar, or buy it at Cloudflare | **you only** | your registrar's panel; Domains → Onboard a domain |
-| Install the Cloudflare GitHub app on your GitHub org (for deploy-on-push) | **you only** (org owner) | Workers & Pages → your Worker → Settings → Builds → Connect |
-| Paste third-party keys (OpenRouter, Shopify, WhatsApp) | **you**, in the dashboard or a terminal prompt, never in chat | AI Gateway; `wrangler secret put` |
-| Create the agent's API tokens | **you only** | below |
-| Create D1, KV, R2, queues; paste ids into `wrangler.jsonc` | agent | `wrangler d1 create`, `wrangler kv namespace create` |
-| Apply the schema, set secrets you hand it through the keychain, deploy | agent | `wrangler d1 migrations apply`, `wrangler deploy` |
-| Import DNS records, add the Worker's custom domain | agent, **with your ok on a live domain** | `cf` CLI / API |
-| Connect Workers Builds, preview URLs per PR | agent, after your GitHub app install | dashboard / `wrangler` |
-| Watch logs, metrics, costs; tell you what moved | agent | `wrangler tail`, D1 queries, Audit Logs |
+| The app | Worker + Hono + React (§2) | Push deploys, a preview per PR, `wrangler rollback` to the last version |
+| The data | D1, KV, R2 (§1) | Numbered migrations in git; D1 Time Travel restores any minute of the last 30 days |
+| Sign-in | Cloudflare Access for staff; HMAC cookie for customers (§12) | Verify the signature (and `aud`), never trust an email header |
+| Payments, webhooks | A provider's hosted checkout → a Worker route → Queues | Verify the signature on the raw body first; idempotent handling; retries through the queue (§6) |
+| Email | Email Sending / Routing | Sender records live in the same DNS zone as everything else |
+| The admin | MCP server + MCP App pinned in the deco.chat room (§3, §4) | Humans and agents share the same tools; tools that touch the world only draft |
+| Scheduled jobs | Cron triggers, Workflows | Capped attempts and a budget per run; failures logged, not retried forever (§11) |
+| AI features | AI Gateway, Workers AI (§7) | Gateway logs, caching, spend caps; per-IP and global daily caps on anonymous calls (§12) |
+| The bill | Workers Paid, $5/month per account (§13) | A budget alert from day one; the model bill is separate, on your own key |
 
-The human column is short and it's all identity, money and ownership. That
-is the point: those are the things an attacker or a confused agent should
-never be able to do alone.
+### What stays with the human
 
-### The agent's role and its limits
+Identity, money and ownership. The agent never gets those:
 
-The agent operates the account the way an ops engineer would: creates
-resources, deploys, reads logs, fixes, redeploys. It **asks first**, every
-time, before:
+- **The account**, in the company's name, with 2FA. One account per
+  business, never the builder's. Building for clients? Each client owns
+  their account; you send code and instructions.
+- **The money:** subscribing to Workers Paid, the budget alert (Billing →
+  Billable Usage), and the optional hard spending limit (when it trips,
+  every Worker on the account stops).
+- **The domain:** registering it at Cloudflare or pointing its nameservers
+  there.
+- **The yes.** The agent writes the plan (what changes, in what order, how
+  to undo it) and waits for approval before deleting anything, changing
+  DNS on a live domain, making anything public, touching billing or
+  members, or rotating a secret other systems depend on.
+- **Third-party keys** (payments, model provider, WhatsApp): pasted into
+  the dashboard or a hidden terminal prompt, never into the chat.
 
-- deleting anything (a Worker, a database, a bucket, a DNS record, a token),
-- changing DNS on a domain that serves real customers,
-- changing plan, billing, spending limits or members,
-- making anything public (a new route, a domain, an open endpoint),
-- rotating a secret other systems depend on.
+### The agent's key
 
-It writes the plan down before applying it (what changes, in what order,
-how to undo it), dry-runs when the tool allows (`wrangler deploy
---dry-run`, a zone file diff before import), and everything it does lands
-in git: config in `wrangler.jsonc`, the why in `AGENTS.md`. Secrets are
-the one thing that never lands in git.
+`wrangler login` is fine for the first afternoon. After that, the agent
+works with **account-owned API tokens** (Manage account → Account API
+tokens), never the Global API Key:
 
-### The agent's token
+- **`cf-read`**, every day, 90-day expiry: Account Settings, Workers
+  Scripts, D1, Workers KV Storage, Workers R2 Storage, Workers Tail, Zone
+  and DNS, all Read.
+- **`cf-write`**, when there is work to ship, 30-day expiry: the **Edit
+  Cloudflare Workers** template plus D1 Edit (AI Gateway, Queues, Workers
+  CI Edit only if used; DNS Write only on the day a domain moves).
+- On both: only this account, only this app's zone, an expiry date.
 
-Two paths to give the agent access. `wrangler login` (browser OAuth, your
-full user) is fine for the first afternoon. After that, give it **API
-tokens**: scoped, expiring, revocable without touching your login.
-**Never the Global API Key** (it is your whole user, forever).
-
-**Use account-owned tokens** (Manage account → Account API tokens): they
-belong to the company account, not to a person, and Cloudflare recommends
-them for automation. User tokens (My Profile → API Tokens) also work.
-
-**Two tokens, not one:**
-
-- **`cf-read`**, for every day: Account Settings Read, Workers Scripts
-  Read, D1 Read, Workers KV Storage Read, Workers R2 Storage Read, Workers
-  Tail Read, Zone Read, DNS Read. The agent can see everything and break
-  nothing. Expiry: 90 days.
-- **`cf-write`**, when there is work to ship: start from the **Edit
-  Cloudflare Workers** template (Workers Scripts, KV, R2, Workers Routes,
-  Tail, Account Settings Read) and add D1 Edit, plus AI Gateway Edit,
-  Queues Edit or Workers CI Edit only if you use them. Add **DNS Write only
-  for the day you move a domain**, then remove it. Expiry: 30 days.
-
-On both: **Account Resources** = only this account; **Zone Resources** =
-only this app's domain; **Client IP Address Filtering** = your office or
-home IP if it's stable (skip it if it changes daily, a token that fails
-every morning gets replaced by one with no limits); **Token expiration** =
-a date, never "No expiration". API names, if your agent creates tokens
-for a second app from a parent token: `not_before`, `expires_on`,
-`condition.request_ip.in`.
-
-**Where the token lives: the OS keychain.** Not the repo, not `.env`, not
-the chat, not a notes app. You paste it once into a hidden prompt; the
-agent reads it into the command's environment and never prints it:
+The token lives in the OS keychain, pasted once by the human into a hidden
+prompt (not the Mac's password dialog, which one real setup found cuts
+pastes at 128 characters), and read into each command without printing:
 
 ```sh
-# you, once (macOS). Nothing you paste shows on screen.
+# human, once (macOS)
 read -rsp "Paste the cf-write token: " T; echo
 printf 'add-generic-password -U -s cf-write -a cf -w %s\n' "$T" | security -i >/dev/null
 echo "saved (${#T} chars)"; unset T
 
-# the agent, per command. The value goes to wrangler, never to stdout.
+# agent, per command
 CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)" \
 CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
 ```
 
-(Read the key with `read -rs`, not the Mac's own password dialog: one real
-setup found that dialog silently cuts pastes at 128 characters.) Linux:
-`secret-tool`; Windows: Credential Manager; a team: 1Password /
-Bitwarden CLI. The rule in `AGENTS.md`: *the agent may use a secret, show
-its name and length, never its value.*
-
-**Expiry and renewal.** The token dies on its date whether anyone
-remembers or not; that is the safety. To not be surprised by it:
-
-- a calendar reminder 3 days before `cf-write` expires, made the day you
-  create it;
-- a check the agent runs at the start of each session (or a cron that
-  messages you):
-
-  ```sh
-  curl -s https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify \
-    -H "Authorization: Bearer $(security find-generic-password -s cf-read -w)" \
-    | jq '.result | {status, expires_on}'
-  ```
-
-  (`/user/tokens/verify` for user tokens.) Under 7 days left: tell the
-  human. Renewing is the human's click: edit the token's expiry or create a
-  fresh one from the same settings, paste it into the keychain, delete the
-  old one.
-- **Roll** (token list → ⋯ → Roll, or `PUT …/tokens/{id}/value`) swaps the
-  secret and kills the old value at once. Use it whenever the value may
-  have leaked (pasted in a chat, printed in a log, committed): roll first,
-  ask questions after.
-
-**Checks and balances.**
-
-- **Kill switch:** Roll or delete the token. Thirty seconds, no agent
-  needed. Write down where the button is before you need it.
-- **Audit Logs** (Manage Account → Audit Logs): every API and dashboard
-  action, kept 18 months (the screen shows 90 days). Glance at it weekly;
-  ask the agent to summarise it: "what changed on the account this week,
-  and was each one in git?"
-- **Billing alerts** (above) are the second audit log: a runaway loop
-  shows up as money before it shows up as a complaint.
-- **Plan before apply, human ok on destructive ops,** enforced by which
-  token is loaded, not only by the prompt: the read token cannot delete.
-- **Everything in git.** If it isn't in a commit, it didn't happen; an
-  Audit Log entry with no matching commit is the thing to ask about.
-- **One account per client.** If you build for others, each client owns
-  their account and token; you never hold one Global key to everyone's
-  infra. The client's agent operates it; you send code and instructions.
-- **Members, not shared logins.** Someone else helping? Invite them
-  (Members → Invite members) with a narrow role (Workers Platform Admin,
-  Administrator Read Only, Billing). Keep Super Administrator to yourself.
+At the start of a session the agent checks expiry
+(`GET /accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify` with the `cf-read`
+token) and tells the human when under 7 days are left; renewing is the
+human's click. If a value leaks (chat, log, commit), **roll** it first
+(token list → ⋯ → Roll). Rolling or deleting the token is the kill switch:
+thirty seconds, no agent needed. Audit Logs (Manage Account → Audit Logs)
+keep every action; an entry with no matching commit is the thing to ask
+about.
 
 ### What happened at one real store
 
@@ -1009,40 +925,35 @@ remembers or not; that is the safety. To not be surprised by it:
 > the Cloudflare account with her own coding agent, and the person who
 > wrote the code was deliberately never given access.
 >
-> - **What only she could do:** create the account and subscribe to
->   Workers Paid; put the model provider's key into AI Gateway from the
->   dashboard (never in the chat); install Cloudflare's GitHub app on the
->   company's GitHub org so merges deploy themselves; paste the old DNS
->   host's panel; say "go" on the domain switch.
-> - **What her agent did:** created D1 and KV, applied the schema,
->   swapped the ids into both `wrangler.jsonc`, set the secrets on both
->   Workers with `wrangler secret put`, deployed, wired Workers Builds and
->   per-PR previews, built the DNS zone, and wrote each step into
->   `AGENTS.md` as it went.
-> - **Test before the switch:** about three weeks on the free
->   `workers.dev` address, with a written list of a dozen cut-over risks,
->   each with a plan, and a rollback (the old storefront stayed published,
->   so DNS could go back in minutes). Data didn't migrate: analytics
->   started fresh on the real domain.
-> - **The DNS scan missed things.** Cloudflare's scan plus public DNS found
->   26 records; five more (two subdomains on another host, the store's
->   email-sender records) existed only in the old host's panel. The
->   founder pasted that panel and the agent added them: 31 in all.
->   Cloudflare's docs say it plainly: the scan "is not guaranteed to find
->   all existing DNS records".
-> - **About ten minutes dark.** At the nameserver change the old host
->   dropped its zone immediately, so the site *and email* didn't resolve
->   until the registry published the new nameservers. Plan the switch for
->   a quiet hour and tell the team mail may bounce briefly.
-> - **The boundary held, and cost something.** Weeks later, an agent from
->   outside the account couldn't pull the store's funnel numbers: no
->   access. Correct, and it meant asking the owner. Decide up front which
->   read-only views (a `cf-read` token, a dashboard app) outsiders get.
-> - **Stuck with a green dashboard.** One product setup (email sending)
->   failed every call for three hours while the dashboard showed all
->   green; turning it off and on fixed it. Agents are good at this: read
->   the error code, try the documented reset, open a support case, and
->   tell the human what was tried.
+> - **Her agent** created D1 and KV, applied the schema, set the secrets
+>   on both Workers, deployed, wired Workers Builds and per-PR previews,
+>   built the DNS zone, and wrote each step into `AGENTS.md`.
+> - **She** created the account, subscribed, put the model provider's key
+>   into AI Gateway from the dashboard, installed Cloudflare's GitHub app
+>   on the company's org, pasted the old DNS host's panel, and said "go"
+>   on the domain switch.
+> - **About three weeks of testing** on the free `workers.dev` address,
+>   with a written list of a dozen cut-over risks and a rollback (the old
+>   storefront stayed published).
+> - **The DNS scan missed things:** 26 records found, five more only in
+>   the old host's panel, 31 in all. Cloudflare's scan "is not guaranteed
+>   to find all existing DNS records".
+> - **About ten minutes dark** at the nameserver change, site and email,
+>   because the old host dropped its zone at once. Switch at a quiet hour.
+> - **Three hours stuck with a green dashboard:** email sending failed
+>   every call; turning it off and on fixed it. The agent read the error
+>   code, tried the documented reset, and told her what it had tried.
+> - **The boundary held, and cost something:** an outside agent later
+>   couldn't read the store's funnel numbers without asking the owner.
+>   Decide up front which read-only views outsiders get.
+
+### How to start
+
+Open Claude Code in an empty repo, put this file in as `CLAUDE.md`,
+install the skills (`skills/`, or five-dollar-stack.pages.dev/skills/),
+and describe the app. §15 is the checklist; §16 is how to report what
+was wrong or missing. The same material, for humans, is at
+five-dollar-stack.pages.dev/guide/.
 
 ---
 

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cloudflare for humans · $5 AI-Native Stack</title>
-<meta name="description" content="For the founder who doesn't code and has an agent that does: what you buy on Cloudflare, what only you can click, what your agent asks first, and the keys you hand it.">
+<title>Cloudflare for founders: build it yourself · $5 AI-Native Stack</title>
+<meta name="description" content="For founders: what one person can now build and run, robustly, with Cloudflare's abstractions and a well-configured Claude. The app, the database, payments, email, the admin, the jobs, for $5 a month.">
 <meta name="theme-color" content="#f38020">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://five-dollar-stack.pages.dev/guide/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://five-dollar-stack.pages.dev/guide/">
-<meta property="og:title" content="Cloudflare for humans: the account, the money, the agent's keys">
-<meta property="og:description" content="Your agent can do almost all of the work. It cannot become you. What only you click, what it asks first, and how to hand it keys that expire.">
+<meta property="og:title" content="Cloudflare for founders: you can build something robust by yourself">
+<meta property="og:description" content="Good infrastructure abstractions removed the ops team. A well-configured Claude writes the code. What one founder can build and run alone, and what stays with you.">
 <meta property="og:image" content="https://five-dollar-stack.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,10 +135,13 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 .price { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(2.6rem, 1.8rem + 3vw, 4.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--orange); }
 .price small { font-size: 0.32em; font-weight: 700; letter-spacing: 0; font-stretch: 100%; color: var(--night-muted); }
 .cell.lead { background: var(--night-2); }
+.paper .cell.lead { background: var(--night); color: var(--night-text); }
+.paper .cell.lead p { color: var(--night-muted); }
+.paper .cell.lead .tag { color: var(--orange-glow); }
 .night .cell strong { color: var(--night-text); }
 .paper .cell strong { color: var(--ink); }
 
-/* you / agent */
+/* you / the agent's key */
 .who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
 .col { display: grid; gap: 0; align-content: start; min-width: 0; }
 .col-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
@@ -150,41 +153,19 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 .col li::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--orange-ink); padding-top: 3px; }
 .col li b { font-weight: 700; }
 .col li .where { grid-column: 2; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
-.col li .ok { grid-column: 2; justify-self: start; font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; background: var(--ink); color: var(--orange); padding: 2px 8px; }
-.why { margin-top: clamp(32px, 4vw, 48px); padding: 20px 24px; background: var(--white); border-left: 4px solid var(--orange); font-size: var(--s0); max-width: 72ch; }
 
-/* asks first */
-.asks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border: 1px solid var(--night-line); }
-.ask { background: var(--night); padding: clamp(20px, 2.2vw, 28px); display: grid; gap: 14px; align-content: start; min-width: 0; }
-.ask .q { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: 2.2rem; line-height: 1; color: var(--orange); }
-.ask p { font-weight: 600; line-height: 1.35; }
-.habits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(40px, 5vw, 64px); }
-.habit { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 3px solid var(--orange); min-width: 0; }
-.habit p { font-size: var(--s-1); color: var(--night-muted); }
-.habit code { color: var(--night-text); }
-
-/* keys */
-.tokens .cell h3 code { font-size: 1em; color: var(--orange-ink); }
-.tokens .meta { display: flex; gap: 8px; flex-wrap: wrap; }
-.pill { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border: 1.5px solid var(--ink); }
-.pill.hot { background: var(--ink); color: var(--orange); }
-.never { margin-top: 20px; padding: 16px 20px; background: var(--ink); color: var(--night-text); font-weight: 600; font-size: var(--s-1); }
+/* what stays with you */
+.never { margin-top: clamp(32px, 4vw, 48px); padding: 16px 20px; background: var(--ink); color: var(--night-text); font-weight: 600; font-size: var(--s-1); }
 .never strong { color: var(--orange); }
 .settings { margin-top: clamp(32px, 4vw, 48px); }
 .settings dl { margin: 0; display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); border-top: 1.5px solid var(--ink); }
 .settings dt, .settings dd { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: var(--s-1); }
 .settings dt { font-weight: 700; padding-right: 16px; }
 .settings dd { color: var(--muted); }
-.sub { margin-top: clamp(48px, 6vw, 80px); display: grid; gap: 18px; }
-.sub > h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); font-weight: 900; font-stretch: 116%; letter-spacing: -0.03em; }
-.sub > p { max-width: 66ch; color: var(--muted); }
-.term { background: var(--night-2); color: #f1ece6; min-width: 0; border: 1px solid var(--night-line); }
-.term-bar { padding: 10px 16px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; color: var(--night-muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.term pre { margin: 0; padding: 20px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-.term .c { color: #8f867d; }
-.rule { font-size: var(--s-1); color: var(--muted); }
-.rule em { color: var(--ink); font-weight: 600; }
-.checks .cell h3 { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); }
+.night .settings dl { border-top-color: var(--orange); }
+.night .settings dt, .night .settings dd { border-bottom-color: var(--night-line); }
+.night .settings dd { color: var(--night-muted); }
+.night .settings code { color: var(--night-text); }
 
 /* evidence */
 .evidence { border: 2px solid var(--orange); }
@@ -203,20 +184,17 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 footer { padding-block: 28px 40px; border-top: 1.5px solid var(--ink); font-size: var(--s-1); font-weight: 600; padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-@media (max-width: 1100px) { .asks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 960px) {
-  .three, .habits { grid-template-columns: minmax(0, 1fr); }
+  .three { grid-template-columns: minmax(0, 1fr); }
   .who { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .two, .facts { grid-template-columns: minmax(0, 1fr); }
-  .asks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings dl { grid-template-columns: minmax(0, 1fr); }
   .settings dt { border-bottom: 0; padding-bottom: 0; }
 }
 @media (max-width: 560px) {
   .nav-links a:not(.keep) { display: none; } .brand, .nav-links a { white-space: nowrap; } .nav-links { gap: 16px; }
-  .asks { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -238,187 +216,117 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <a href="/">The stack</a>
       <a class="keep" href="/guide/" aria-current="page">Guide</a>
       <a class="keep" href="/skills/">Skills</a>
-      <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-humans-the-account-the-money-the-agents-keys">GitHub</a>
+      <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself">GitHub</a>
     </div>
   </div>
 </nav>
 
 <section class="hero" id="top">
   <div class="wrap">
-    <p class="kicker">Guide · for founders who don't code</p>
-    <h1>Your agent can do the work. It <span class="hl">cannot become you</span>.</h1>
-    <p class="lede">Cloudflare for humans: what you buy, the few things only you can click, what your agent must ask before it acts, and how to hand it keys that expire. Everything you have to do is identity, money and ownership. Everything else your coding agent can run.</p>
+    <p class="kicker">Guide · for founders</p>
+    <h1>You can build something robust <span class="hl">by yourself</span>.</h1>
+    <p class="lede">Not a demo. A real app with a database, sign-in, payments, email, an admin and scheduled jobs, with backups, rate limits and a bill you can predict. Two things made that a one-person job: infrastructure with good abstractions, and a coding agent configured to use them well.</p>
     <div class="toc" role="navigation" aria-label="On this page">
-      <a href="#buy">01 What you're buying</a>
-      <a href="#who">02 You click / Your agent does</a>
-      <a href="#asks">03 What it asks first</a>
-      <a href="#keys">04 The keys</a>
-      <a href="#store">05 One real store</a>
+      <a href="#why">01 Why one person is enough now</a>
+      <a href="#build">02 What you can build</a>
+      <a href="#store">03 One real store</a>
+      <a href="#yours">04 What stays with you</a>
+      <a href="#start">05 How to start</a>
     </div>
   </div>
 </section>
 </header>
 
 <main>
-<section class="night" id="buy">
+<section class="night" id="why">
   <div class="wrap">
     <div class="head">
-      <p class="kicker">01 · What you're buying</p>
-      <h2>One account, five dollars, a domain.</h2>
-      <p class="lede">The account belongs to your company, not to whoever builds the app. One account per business, owned by you.</p>
+      <p class="kicker">01 · Why one person is enough now</p>
+      <h2>The ops team became config. The code became a conversation.</h2>
+      <p class="lede">A robust app used to need people for servers, databases, deploys, security and on-call. Most of that work is now a line in a config file, and the rest is code an agent writes, runs and fixes.</p>
     </div>
     <div class="grout three">
       <div class="cell lead">
-        <span class="tag">The plan</span>
-        <div class="price">$5<small> / month per account</small></div>
-        <h3>Workers Paid</h3>
-        <p>The whole stack: <a href="/#parts">see what's included</a>. Pay by card (Visa, Mastercard, Amex…), PayPal, Apple Pay or Google Pay.</p>
+        <span class="tag">The infrastructure</span>
+        <h3>Cloudflare's abstractions</h3>
+        <p>One Worker serves the site, the API, the webhooks and the cron jobs. The database, file storage, queues, secrets, rate limits, logs and sign-in are <strong>bindings you declare</strong>, not servers you patch. Nothing to keep alive at 3am.</p>
       </div>
       <div class="cell">
-        <span class="tag">To try things</span>
-        <h3>The Free plan</h3>
-        <p>Works for <strong>100k requests a day</strong> and <strong>10 ms of CPU per request</strong>, then stops at its limits. Opening the account is free.</p>
+        <span class="tag">The builder</span>
+        <h3>A well-configured Claude</h3>
+        <p>Claude Code with this repo's <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">field guide</a> as its instructions and the <a href="/skills/">skills</a> installed. It knows the patterns, the gotchas and what broke in production before, so it doesn't relearn them on your app. It deploys, reads the logs, fixes and redeploys.</p>
       </div>
       <div class="cell">
-        <span class="tag">What costs extra</span>
-        <h3>Usage past the included amounts</h3>
-        <p>Charged in cents (<a href="https://developers.cloudflare.com/workers/platform/pricing/">live numbers</a>), plus your domain. The <strong>AI model bill is separate</strong>: your own key at OpenRouter or a model provider, through AI Gateway.</p>
-      </div>
-      <div class="cell">
-        <span class="tag">The domain</span>
-        <h3>Buy it at Cloudflare, or point it there</h3>
-        <p>Register it at Cloudflare (sold at cost; it then uses Cloudflare's nameservers), or keep it where it is and change its <strong>nameservers</strong> to Cloudflare. A transfer needs the domain to be at least 60 days old and untouched for 60 days.</p>
-      </div>
-      <div class="cell">
-        <span class="tag">Day one · alert</span>
-        <h3>A budget alert</h3>
-        <p>Manage Account → Billing → Billable Usage → Create budget alert. Email only. A runaway loop shows up as money before it shows up as a complaint.</p>
-      </div>
-      <div class="cell">
-        <span class="tag">Day one · optional</span>
-        <h3>A hard spending limit</h3>
-        <p>Billing → Spend Management → Workers. It is real: when it trips, <strong>every Worker on the account stops</strong>. Pick the alert unless a runaway bill scares you more than a dark site.</p>
+        <span class="tag">You</span>
+        <h3>Judgment and ownership</h3>
+        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. That list is short on purpose: <a href="#yours">see 04</a>.</p>
       </div>
     </div>
-    <p class="muted" style="margin-top: 20px; font-size: var(--s-1)">Dashboard paths as of Dec 2026. Cloudflare moves them: if one is gone, search the dashboard for the page name.</p>
-  </div>
-</section>
 
-<section class="paper" id="who">
-  <div class="wrap">
-    <div class="head">
-      <p class="kicker">02 · Who does what</p>
-      <h2>Your list is short. It's all identity, money and ownership.</h2>
-      <p class="lede">Those are the things an attacker or a confused agent should never be able to do alone. That is the point.</p>
-    </div>
-    <div class="who">
-      <div class="col you">
-        <div class="col-head"><h3>You click</h3><span>only you</span></div>
-        <ol>
-          <li><span><b>Create the account</b> and verify the email.</span><span class="where">cloudflare.com → Sign up</span></li>
-          <li><span><b>Turn on 2FA</b> with a security key or an authenticator app.</span><span class="where">My Profile → Authentication</span></li>
-          <li><span><b>Subscribe to Workers Paid</b> and add the card.</span><span class="where">search the dashboard for "Workers plans"</span></li>
-          <li><span><b>Set the budget alert</b> (and the spending limit, if you want one).</span><span class="where">Billing</span></li>
-          <li><span><b>Prove you own the domain:</b> change the nameservers at your old registrar, or buy it at Cloudflare.</span><span class="where">your registrar's panel · Domains → Onboard a domain</span></li>
-          <li><span><b>Install Cloudflare's GitHub app</b> on your GitHub org, so merges deploy themselves.</span><span class="where">your Worker → Settings → Builds → Connect</span></li>
-          <li><span><b>Paste third-party keys</b> (OpenRouter, Shopify, WhatsApp) in the dashboard or a terminal prompt. Never in the chat.</span><span class="where">AI Gateway · wrangler secret put</span></li>
-          <li><span><b>Create the agent's API tokens.</b></span><span class="where"><a href="#keys">see 04 below</a></span></li>
-        </ol>
-      </div>
-      <div class="col agent">
-        <div class="col-head"><h3>Your agent does</h3><span>after your clicks</span></div>
-        <ol>
-          <li><span><b>Creates the databases and storage</b> (D1, KV, R2, queues) and wires their ids into the config.</span><span class="where">wrangler d1 create</span></li>
-          <li><span><b>Applies the schema</b>, sets the secrets you handed it through the keychain, and <b>deploys</b>.</span><span class="where">wrangler deploy</span></li>
-          <li><span><b>Imports your DNS records</b> and adds the app's custom domain.</span><span class="ok">with your ok on a live domain</span></li>
-          <li><span><b>Connects automatic deploys</b> and a preview URL for every pull request.</span><span class="where">after your GitHub app install</span></li>
-          <li><span><b>Watches logs, metrics and costs</b>, and tells you what moved.</span><span class="where">wrangler tail · Audit Logs</span></li>
-          <li><span><b>Writes it all down:</b> config in <code>wrangler.jsonc</code>, the why in <code>AGENTS.md</code>. Secrets never land in git.</span><span class="where">git</span></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="night" id="asks">
-  <div class="wrap">
-    <div class="head">
-      <p class="kicker">03 · The agent's limits</p>
-      <h2>What your agent will always ask you first.</h2>
-      <p class="lede">It runs the account the way an ops engineer would: creates resources, deploys, reads logs, fixes, redeploys. Five things wait for your "go", every time.</p>
-    </div>
-    <ul class="asks">
-      <li class="ask"><span class="q">?</span><p>Deleting anything: a Worker, a database, a bucket, a DNS record, a token.</p></li>
-      <li class="ask"><span class="q">?</span><p>Changing DNS on a domain that serves real customers.</p></li>
-      <li class="ask"><span class="q">?</span><p>Changing the plan, billing, spending limits or members.</p></li>
-      <li class="ask"><span class="q">?</span><p>Making anything public: a new route, a domain, an open endpoint.</p></li>
-      <li class="ask"><span class="q">?</span><p>Rotating a secret other systems depend on.</p></li>
-    </ul>
-    <div class="habits">
-      <div class="habit"><h3>Plan before apply</h3><p>It writes the plan down first: what changes, in what order, how to undo it.</p></div>
-      <div class="habit"><h3>Dry run when it can</h3><p><code>wrangler deploy --dry-run</code>, a diff of the DNS records before importing them.</p></div>
-      <div class="habit"><h3>Everything in git</h3><p>If it isn't in a commit, it didn't happen. Secrets are the one thing that never lands there.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="paper" id="keys">
-  <div class="wrap">
-    <div class="head">
-      <p class="kicker">04 · The keys you give your agent</p>
-      <h2>Two tokens, both with an end date.</h2>
-      <p class="lede"><code>wrangler login</code> (your whole user, through the browser) is fine for the first afternoon. After that, give your agent API tokens: scoped, expiring, and revocable without touching your login. Create them as <strong>account-owned tokens</strong> (Manage account → Account API tokens): they belong to the company, not to a person.</p>
-    </div>
-    <div class="grout two tokens">
-      <div class="cell">
-        <div class="meta"><span class="pill">every day</span><span class="pill">expires in 90 days</span></div>
-        <h3><code>cf-read</code> sees everything, breaks nothing</h3>
-        <p>Account Settings Read, Workers Scripts Read, D1 Read, Workers KV Storage Read, Workers R2 Storage Read, Workers Tail Read, Zone Read, DNS Read.</p>
-      </div>
-      <div class="cell">
-        <div class="meta"><span class="pill hot">when there's work to ship</span><span class="pill">expires in 30 days</span></div>
-        <h3><code>cf-write</code> ships, from a template</h3>
-        <p>Start from the <strong>Edit Cloudflare Workers</strong> template and add D1 Edit; AI Gateway, Queues or Workers CI Edit only if you use them. Add <strong>DNS Write only for the day you move a domain</strong>, then remove it.</p>
-      </div>
-    </div>
-    <p class="never"><strong>Never the Global API Key.</strong> It is your whole user, forever.</p>
-
-    <div class="settings">
+    <div class="settings swap">
       <dl>
-        <dt>Account Resources</dt><dd>Only this account.</dd>
-        <dt>Zone Resources</dt><dd>Only this app's domain.</dd>
-        <dt>Client IP Address Filtering</dt><dd>Your office or home IP, if it's stable. Skip it if it changes daily: a token that fails every morning gets replaced by one with no limits.</dd>
-        <dt>Token expiration</dt><dd>A date. Never "No expiration".</dd>
+        <dt>Servers and deploys</dt><dd>One Worker. Push to <code>main</code> deploys it worldwide; every pull request gets its own preview URL.</dd>
+        <dt>Database and backups</dt><dd>D1, with Time Travel: restore the database to any minute of the last 30 days.</dd>
+        <dt>Security for the admin</dt><dd>Cloudflare Access in front of human-only routes, or an admin that lives inside your chat room as an MCP App.</dd>
+        <dt>Abuse and runaway costs</dt><dd>A rate-limit binding per IP, Turnstile on forms, spend caps on AI calls, a budget alert on the account.</dd>
+        <dt>On-call and debugging</dt><dd>Logs on by default. The agent reads them, finds the error, ships the fix.</dd>
       </dl>
     </div>
+  </div>
+</section>
 
-    <div class="sub">
-      <h3>Where the token lives: your computer's keychain.</h3>
-      <p>Not the repo, not a <code>.env</code> file, not the chat, not a notes app. You paste it once into a hidden prompt; the agent reads it into each command and never prints it. The rule in <code>AGENTS.md</code>: <em>the agent may use a secret, show its name and length, never its value.</em></p>
-      <div class="term">
-        <div class="term-bar">macOS terminal</div>
-<pre><span class="c"># you, once. Nothing you paste shows on screen.</span>
-read -rsp "Paste the cf-write token: " T; echo
-printf 'add-generic-password -U -s cf-write -a cf -w %s\n' "$T" | security -i >/dev/null
-echo "saved (${#T} chars)"; unset T
-
-<span class="c"># the agent, per command. The value goes to wrangler, never to the screen.</span>
-CLOUDFLARE_API_TOKEN="$(security find-generic-password -s cf-write -w)" \
-CLOUDFLARE_ACCOUNT_ID=&lt;account id&gt; npx wrangler deploy</pre>
-      </div>
-      <p class="rule">Use the terminal's hidden prompt, not the Mac's password dialog: one real setup found that dialog silently cuts pastes at 128 characters. Linux: <code>secret-tool</code>. Windows: Credential Manager. A team: 1Password or Bitwarden CLI.</p>
+<section class="paper" id="build">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">02 · What you can build</p>
+      <h2>A whole business app, one founder, one Worker.</h2>
+      <p class="lede">Each part maps to a Cloudflare piece, and each has a concrete meaning for "robust". The field guide tells your agent how to build every one of them.</p>
     </div>
-
-    <div class="sub">
-      <h3>Expiry, rotation, and the kill switch.</h3>
-      <p>The token dies on its date whether anyone remembers or not. That is the safety. These make sure it never surprises you.</p>
-      <div class="grout three checks">
-        <div class="cell"><span class="tag">Renew</span><h3>A reminder, and a check</h3><p>Put a calendar reminder 3 days before <code>cf-write</code> expires, the day you create it. Your agent checks the token at the start of each session and tells you when <strong>under 7 days</strong> are left. Renewing is your click: extend it or create a fresh one, paste it into the keychain, delete the old one.</p></div>
-        <div class="cell"><span class="tag">Roll</span><h3>Leaked? Roll first.</h3><p>Pasted in a chat, printed in a log, committed by mistake: Roll (token list → ⋯ → Roll) swaps the secret and kills the old value at once. Roll first, ask questions after.</p></div>
-        <div class="cell"><span class="tag">Kill switch</span><h3>Thirty seconds, no agent</h3><p>Roll or delete the token and the agent is out. Write down where the button is before you need it.</p></div>
-        <div class="cell"><span class="tag">Read vs write</span><h3>Enforced by the token</h3><p>Plan before apply and your ok on destructive steps are enforced by which token is loaded, not only by the prompt: the read token cannot delete.</p></div>
-        <div class="cell"><span class="tag">Audit</span><h3>A weekly glance</h3><p>Audit Logs (Manage Account → Audit Logs) keep every action for 18 months; the screen shows 90 days. Ask your agent: "what changed on the account this week, and was each one in git?"</p></div>
-        <div class="cell"><span class="tag">People</span><h3>Members, not shared logins</h3><p>Invite helpers (Members → Invite members) with a narrow role: Workers Platform Admin, Administrator Read Only, Billing. Keep Super Administrator to yourself. Building for clients? Each one owns their account and token.</p></div>
+    <div class="grout three">
+      <div class="cell">
+        <span class="tag">Workers · Hono · React</span>
+        <h3>The app</h3>
+        <p>Site and API from the same origin. <strong>Robust:</strong> deploy on push, a preview per pull request, roll back to the previous version in one command.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">D1 · KV · R2</span>
+        <h3>The data</h3>
+        <p>SQL for what you query, KV for sessions and config, R2 for files with no egress fees. <strong>Robust:</strong> numbered migrations in git, Time Travel restores for D1.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Access · signed cookies</span>
+        <h3>Sign-in</h3>
+        <p>Cloudflare Access for you and your team; a signed <code>HttpOnly</code> cookie for customers. <strong>Robust:</strong> the app verifies the token's signature, never trusts an email header.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Worker routes · Queues</span>
+        <h3>Payments and webhooks</h3>
+        <p>A payment provider's hosted checkout, its webhooks into your Worker. <strong>Robust:</strong> verify the signature on the raw body before acting, retry through a queue, never charge twice.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Email Sending · Routing</span>
+        <h3>Email</h3>
+        <p>Receipts, sign-in links, an inbound address. <strong>Robust:</strong> the sender records live in your DNS, next to everything else, so nothing gets lost when you move.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">MCP · MCP Apps</span>
+        <h3>The admin</h3>
+        <p>Your app's tools as an MCP server, and its admin screens pinned in your project's <a href="https://chat.decocms.com">deco.chat</a> room. <strong>Robust:</strong> people and agents use the same tools; anything that touches the outside world only drafts.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">Cron triggers · Workflows</span>
+        <h3>Scheduled jobs</h3>
+        <p>Nightly reports, reminders, syncs, in the same Worker. <strong>Robust:</strong> every job has a cap on attempts and a budget; failures are logged, not retried forever.</p>
+      </div>
+      <div class="cell">
+        <span class="tag">AI Gateway · Workers AI</span>
+        <h3>AI features</h3>
+        <p>Any model through one gateway, with your own key. <strong>Robust:</strong> logs, caching and spend caps at the gateway, plus a per-IP and a global daily cap on anything anonymous.</p>
+      </div>
+      <div class="cell lead">
+        <span class="tag">The bill</span>
+        <div class="price">$5<small> / month per account</small></div>
+        <p>Workers Paid covers the whole stack; usage past the included amounts costs cents (<a href="/#parts">what's included</a>). The AI model bill is separate, on your own key. A budget alert from day one.</p>
       </div>
     </div>
   </div>
@@ -427,34 +335,68 @@ CLOUDFLARE_ACCOUNT_ID=&lt;account id&gt; npx wrangler deploy</pre>
 <section class="night" id="store">
   <div class="wrap">
     <div class="head">
-      <p class="kicker">05 · Evidence</p>
-      <h2>What happened at one real store.</h2>
+      <p class="kicker">03 · Evidence</p>
+      <h2>One founder, not a developer, moved her store.</h2>
     </div>
     <article class="evidence">
       <div class="evidence-head"><span><b>Case</b> · circular-fashion rental store</span><span>hosted commerce theme → this stack</span></div>
-      <p class="story">The founder is not a developer. She ran the Cloudflare account with her own coding agent, and the person who wrote the code was deliberately never given access.</p>
+      <p class="story">The founder is not a developer. She moved her storefront off a hosted commerce theme onto this stack and ran the Cloudflare account herself, with her own coding agent. The person who wrote the code was deliberately never given access.</p>
       <div class="facts">
-        <div class="fact"><h3>Only she could</h3><p>Create the account and subscribe to Workers Paid; put the model provider's key into AI Gateway from the dashboard (never in the chat); install Cloudflare's GitHub app on the company's org; paste the old DNS host's panel; say <strong>"go"</strong> on the domain switch.</p></div>
         <div class="fact"><h3>Her agent did</h3><p>Created D1 and KV, applied the schema, set the secrets on both Workers, deployed, wired automatic deploys and per-PR previews, built the DNS zone, and wrote each step into <code>AGENTS.md</code> as it went.</p></div>
+        <div class="fact"><h3>She did</h3><p>Created the account and subscribed to Workers Paid; put the model provider's key into AI Gateway from the dashboard (never in the chat); installed Cloudflare's GitHub app on the company's org; pasted the old DNS host's panel; said <strong>"go"</strong> on the domain switch.</p></div>
         <div class="fact"><span class="n">~3 weeks</span><p><strong>Tested before the switch</strong> on the free <code>workers.dev</code> address, with a written list of a dozen cut-over risks, each with a plan, and a rollback: the old storefront stayed published, so DNS could go back in minutes.</p></div>
-        <div class="fact"><span class="n">26 → 31</span><p><strong>The DNS scan missed things.</strong> Cloudflare's scan plus public DNS found 26 records; five more (two subdomains on another host, the email-sender records) existed only in the old host's panel. Cloudflare's docs say it plainly: the scan "is not guaranteed to find all existing DNS records".</p></div>
-        <div class="fact"><span class="n">~10 min</span><p><strong>Dark at the switch.</strong> The old host dropped its zone immediately, so the site <em>and email</em> didn't resolve until the new nameservers were published. Plan the switch for a quiet hour and warn the team mail may bounce briefly.</p></div>
-        <div class="fact"><span class="n">3 hours</span><p><strong>Stuck with a green dashboard.</strong> Email sending failed every call while the dashboard showed all green; turning it off and on fixed it. Agents are good at this: read the error code, try the documented reset, open a support case, tell the human what was tried.</p></div>
+        <div class="fact"><span class="n">26 → 31</span><p><strong>The DNS scan missed things.</strong> Cloudflare's scan plus public DNS found 26 records; five more (two subdomains on another host, the email-sender records) existed only in the old host's panel. She pasted the panel; the agent added them.</p></div>
+        <div class="fact"><span class="n">~10 min</span><p><strong>Dark at the switch.</strong> The old host dropped its zone immediately, so the site <em>and email</em> didn't resolve until the new nameservers were published. Plan the switch for a quiet hour.</p></div>
+        <div class="fact"><span class="n">3 hours</span><p><strong>Stuck with a green dashboard.</strong> Email sending failed every call while the dashboard showed all green; turning it off and on fixed it. The agent read the error code, tried the documented reset, and told her what it had tried.</p></div>
       </div>
     </article>
-    <p class="muted" style="margin-top: 20px; font-size: var(--s-1); max-width: 70ch">The boundary held, and cost something: weeks later an agent from outside the account couldn't pull the store's funnel numbers. Correct, and it meant asking the owner. Decide up front which read-only views (a <code>cf-read</code> token, a dashboard app) outsiders get.</p>
+    <p class="muted" style="margin-top: 20px; font-size: var(--s-1); max-width: 70ch">Robust didn't mean nothing went wrong. It meant every surprise had a plan, a rollback, or an agent reading the logs, and the account, the money and the domain stayed hers the whole time.</p>
   </div>
 </section>
 
-<section class="drench close" id="next">
+<section class="paper" id="yours">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">04 · What stays with you</p>
+      <h2>Identity, money, ownership. The agent never gets those.</h2>
+      <p class="lede">Your agent can do almost all of the work. It cannot become you, and it shouldn't be able to.</p>
+    </div>
+    <div class="who">
+      <div class="col you">
+        <div class="col-head"><h3>You keep</h3><span>only you</span></div>
+        <ol>
+          <li><span><b>The account.</b> Yours, in the company's name, with 2FA. One account per business, never the builder's.</span></li>
+          <li><span><b>The money.</b> You subscribe to Workers Paid and set a budget alert. A runaway loop shows up as money before it shows up as a complaint.</span></li>
+          <li><span><b>The domain.</b> Buy it at Cloudflare or point its nameservers there. Only the owner can prove it's theirs.</span></li>
+          <li><span><b>The yes.</b> Deleting anything, changing DNS on a live domain, making something public, touching billing: the agent writes the plan, you approve it.</span></li>
+          <li><span><b>Third-party keys.</b> Payment, model and messaging keys go in the dashboard or a hidden terminal prompt. Never in the chat.</span></li>
+        </ol>
+      </div>
+      <div class="col agent">
+        <div class="col-head"><h3>The agent's key</h3><span>scoped, with an end date</span></div>
+        <ol>
+          <li><span><b>An account-owned API token</b>, not your login. It belongs to the company, not to a person.</span><span class="where">Manage account → Account API tokens</span></li>
+          <li><span><b>Two of them:</b> <code>cf-read</code> for every day (sees everything, breaks nothing, 90 days) and <code>cf-write</code> when there is work to ship (from the Edit Cloudflare Workers template, 30 days).</span></li>
+          <li><span><b>Only this account, only this domain, always an expiry date.</b></span></li>
+          <li><span><b>It lives in your computer's keychain</b>, read into each command, never printed. The agent may show a secret's name and length, never its value.</span></li>
+          <li><span><b>The kill switch is yours:</b> roll or delete the token and the agent is out, in thirty seconds.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="never"><strong>Never the Global API Key.</strong> It is your whole user, forever. The step-by-step (permissions, keychain commands, renewal) is in <a href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-founders-what-you-can-build-yourself" style="color: var(--orange)">§14 of the field guide</a>, written for your agent to follow.</p>
+  </div>
+</section>
+
+<section class="drench close" id="start">
   <div class="wrap">
     <div class="head" style="margin-bottom: 0">
-      <h2>Do your clicks. Hand your agent the rest.</h2>
-      <p class="lede">The stack is one Worker for $5 a month. The full guide is a prompt your agent can read, too: section 14 of the field guide.</p>
+      <p class="kicker">05 · How to start</p>
+      <h2>Configure your Claude. Then build.</h2>
+      <p class="lede">Open Claude Code in an empty repo. Give it the field guide as its instructions, install the skills, and describe the app you want. It asks for the few things that are yours and does the rest. When something in the guide is wrong or missing, it drafts an issue for you to post.</p>
       <div class="ctas">
-        <a class="btn btn-ink" href="/">See the stack <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-line" href="/skills/">Skills for your agent</a>
-        <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md#14-cloudflare-for-humans-the-account-the-money-the-agents-keys">Read §14 on GitHub</a>
+        <a class="btn btn-ink" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/PROMPT.md">Read the field guide <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-line" href="/skills/">Install the skills</a>
+        <a class="btn btn-line" href="https://github.com/vibegui/awesome-ai-native-cloudflare-app/blob/main/CONTRIBUTING.md">Contribute back</a>
       </div>
     </div>
   </div>
@@ -464,7 +406,7 @@ CLOUDFLARE_ACCOUNT_ID=&lt;account id&gt; npx wrangler deploy</pre>
 <footer class="drench">
   <div class="wrap">
     <span>MIT licensed · part of <a href="/">the $5 AI-Native Stack</a></span>
-    <span>Dashboard paths checked Dec 2026</span>
+    <span>Cloudflare features checked Dec 2026</span>
   </div>
 </footer>
 </body>
