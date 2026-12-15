@@ -167,16 +167,6 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 .night .settings dd { color: var(--night-muted); }
 .night .settings code { color: var(--night-text); }
 
-/* evidence */
-.evidence { border: 2px solid var(--orange); }
-.evidence-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--night-line); font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--night-muted); }
-.evidence-head b { color: var(--orange); }
-.story { padding: clamp(22px, 3vw, 40px); font-size: var(--s1); line-height: 1.45; max-width: 62ch; }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--night-line); border-top: 1px solid var(--night-line); }
-.fact { background: var(--night); padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 10px; align-content: start; min-width: 0; }
-.fact .n { font-family: var(--wide); font-weight: 900; font-stretch: 120%; font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); line-height: 1; color: var(--orange); letter-spacing: -0.03em; }
-.fact p { font-size: var(--s-1); color: var(--night-muted); }
-.fact p strong { color: var(--night-text); }
 
 /* close */
 .close h2 { max-width: 16ch; }
@@ -189,7 +179,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .who { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .two, .facts { grid-template-columns: minmax(0, 1fr); }
+  .two { grid-template-columns: minmax(0, 1fr); }
   .settings dl { grid-template-columns: minmax(0, 1fr); }
   .settings dt { border-bottom: 0; padding-bottom: 0; }
 }
@@ -229,9 +219,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     <div class="toc" role="navigation" aria-label="On this page">
       <a href="#why">01 Why one person is enough now</a>
       <a href="#build">02 What you can build</a>
-      <a href="#store">03 One real store</a>
-      <a href="#yours">04 What stays with you</a>
-      <a href="#start">05 How to start</a>
+      <a href="#yours">03 What stays with you</a>
+      <a href="#start">04 How to start</a>
     </div>
   </div>
 </section>
@@ -259,7 +248,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <div class="cell">
         <span class="tag">You</span>
         <h3>Judgment and ownership</h3>
-        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. That list is short on purpose: <a href="#yours">see 04</a>.</p>
+        <p>What to build, for whom, and what ships. You own the account, the money and the domain, and you say yes before anything destructive or public. That list is short on purpose: <a href="#yours">see 03</a>.</p>
       </div>
     </div>
 
@@ -332,32 +321,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </section>
 
-<section class="night" id="store">
-  <div class="wrap">
-    <div class="head">
-      <p class="kicker">03 · Evidence</p>
-      <h2>One founder, not a developer, moved her store.</h2>
-    </div>
-    <article class="evidence">
-      <div class="evidence-head"><span><b>Case</b> · circular-fashion rental store</span><span>hosted commerce theme → this stack</span></div>
-      <p class="story">The founder is not a developer. She moved her storefront off a hosted commerce theme onto this stack and ran the Cloudflare account herself, with her own coding agent. The person who wrote the code was deliberately never given access.</p>
-      <div class="facts">
-        <div class="fact"><h3>Her agent did</h3><p>Created D1 and KV, applied the schema, set the secrets on both Workers, deployed, wired automatic deploys and per-PR previews, built the DNS zone, and wrote each step into <code>AGENTS.md</code> as it went.</p></div>
-        <div class="fact"><h3>She did</h3><p>Created the account and subscribed to Workers Paid; put the model provider's key into AI Gateway from the dashboard (never in the chat); installed Cloudflare's GitHub app on the company's org; pasted the old DNS host's panel; said <strong>"go"</strong> on the domain switch.</p></div>
-        <div class="fact"><span class="n">~3 weeks</span><p><strong>Tested before the switch</strong> on the free <code>workers.dev</code> address, with a written list of a dozen cut-over risks, each with a plan, and a rollback: the old storefront stayed published, so DNS could go back in minutes.</p></div>
-        <div class="fact"><span class="n">26 → 31</span><p><strong>The DNS scan missed things.</strong> Cloudflare's scan plus public DNS found 26 records; five more (two subdomains on another host, the email-sender records) existed only in the old host's panel. She pasted the panel; the agent added them.</p></div>
-        <div class="fact"><span class="n">~10 min</span><p><strong>Dark at the switch.</strong> The old host dropped its zone immediately, so the site <em>and email</em> didn't resolve until the new nameservers were published. Plan the switch for a quiet hour.</p></div>
-        <div class="fact"><span class="n">3 hours</span><p><strong>Stuck with a green dashboard.</strong> Email sending failed every call while the dashboard showed all green; turning it off and on fixed it. The agent read the error code, tried the documented reset, and told her what it had tried.</p></div>
-      </div>
-    </article>
-    <p class="muted" style="margin-top: 20px; font-size: var(--s-1); max-width: 70ch">Robust didn't mean nothing went wrong. It meant every surprise had a plan, a rollback, or an agent reading the logs, and the account, the money and the domain stayed hers the whole time.</p>
-  </div>
-</section>
-
 <section class="paper" id="yours">
   <div class="wrap">
     <div class="head">
-      <p class="kicker">04 · What stays with you</p>
+      <p class="kicker">03 · What stays with you</p>
       <h2>Identity, money, ownership. The agent never gets those.</h2>
       <p class="lede">Your agent can do almost all of the work. It cannot become you, and it shouldn't be able to.</p>
     </div>
@@ -390,7 +357,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 <section class="drench close" id="start">
   <div class="wrap">
     <div class="head" style="margin-bottom: 0">
-      <p class="kicker">05 · How to start</p>
+      <p class="kicker">04 · How to start</p>
       <h2>Configure your Claude. Then build.</h2>
       <p class="lede">Open Claude Code in an empty repo. Give it the field guide as its instructions, install the skills, and describe the app you want. It asks for the few things that are yours and does the rest. When something in the guide is wrong or missing, it drafts an issue for you to post.</p>
       <div class="ctas">

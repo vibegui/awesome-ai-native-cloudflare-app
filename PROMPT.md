@@ -918,35 +918,6 @@ thirty seconds, no agent needed. Audit Logs (Manage Account → Audit Logs)
 keep every action; an entry with no matching commit is the thing to ask
 about.
 
-### What happened at one real store
-
-> A circular-fashion rental store moved its storefront off a hosted
-> commerce theme onto this stack. Its founder is not a developer; she ran
-> the Cloudflare account with her own coding agent, and the person who
-> wrote the code was deliberately never given access.
->
-> - **Her agent** created D1 and KV, applied the schema, set the secrets
->   on both Workers, deployed, wired Workers Builds and per-PR previews,
->   built the DNS zone, and wrote each step into `AGENTS.md`.
-> - **She** created the account, subscribed, put the model provider's key
->   into AI Gateway from the dashboard, installed Cloudflare's GitHub app
->   on the company's org, pasted the old DNS host's panel, and said "go"
->   on the domain switch.
-> - **About three weeks of testing** on the free `workers.dev` address,
->   with a written list of a dozen cut-over risks and a rollback (the old
->   storefront stayed published).
-> - **The DNS scan missed things:** 26 records found, five more only in
->   the old host's panel, 31 in all. Cloudflare's scan "is not guaranteed
->   to find all existing DNS records".
-> - **About ten minutes dark** at the nameserver change, site and email,
->   because the old host dropped its zone at once. Switch at a quiet hour.
-> - **Three hours stuck with a green dashboard:** email sending failed
->   every call; turning it off and on fixed it. The agent read the error
->   code, tried the documented reset, and told her what it had tried.
-> - **The boundary held, and cost something:** an outside agent later
->   couldn't read the store's funnel numbers without asking the owner.
->   Decide up front which read-only views outsiders get.
-
 ### How to start
 
 Open Claude Code in an empty repo, put this file in as `CLAUDE.md`,
