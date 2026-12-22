@@ -10,12 +10,14 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["vite/client"],
+    "allowImportingTsExtensions": true,
+    // bun-types/test, not all of Bun: its "*.html" type clashes with the Worker's.
+    "types": ["vite/client", "@cloudflare/workers-types", "bun-types/test"],
     "baseUrl": ".",
     "paths": {
       "~/*": ["./src/server/*"],
       "@/*": ["./src/client/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "tests", "examples", "vite.config.ts"]
 }
