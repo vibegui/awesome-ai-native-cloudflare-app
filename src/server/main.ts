@@ -75,6 +75,24 @@ app.get("/", (c) => {
   return response;
 });
 
+// Unknown paths are mostly scanners: record them as `blocked`, never `pageview`,
+// so they stay visible in analytics without inflating traffic.
+app.notFound((c) => {
+  const request = c.req.raw;
+  const response = c.text("not found", 404);
+  c.executionCtx.waitUntil(
+    (async () => {
+      await track(c.env, "blocked", {
+        path: c.req.path.slice(0, 256),
+        visitor: await visitorHash(c.env, request),
+        country: requestCountry(request),
+        dims: requestDims(request, response),
+      });
+    })(),
+  );
+  return response;
+});
+
 export default {
   fetch: app.fetch,
   async scheduled(_controller: unknown, env: Env): Promise<void> {
