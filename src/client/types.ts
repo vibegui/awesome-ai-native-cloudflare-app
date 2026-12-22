@@ -1,18 +1,5 @@
-// UI-side mirror of the JSON shapes the worker's MCP tools return.
-
-export interface Note {
-  id: string;
-  title: string;
-  body: string;
-  created_at: number;
-}
-
-export interface StatusResult {
-  ok: boolean;
-  notes: number;
-  whatsappConfigured: boolean;
-  llmConfigured: boolean;
-}
+// State of the MCP-App bridge (see context.tsx). Tool result shapes are not
+// mirrored here: views import them from the server with `import type`.
 
 export type McpStatus =
   | "initializing"

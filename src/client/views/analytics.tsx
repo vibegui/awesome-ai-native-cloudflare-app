@@ -9,27 +9,12 @@
 //     event, never its rank: the server sends a stable seriesOrder computed
 //     without filters, so filtering never repaints the survivors.
 import { useCallback, useEffect, useState } from "react";
+import type { analyticsOverview, Dimension } from "~/lib/analytics";
 import { useCallTool } from "../context";
 
-interface Row {
-  key: string;
-  events: number;
-  visitors: number;
-}
+type Overview = Awaited<ReturnType<typeof analyticsOverview>>;
 
-interface Overview {
-  days: number;
-  filters: Record<string, string | null>;
-  seriesOrder: string[];
-  totals: { events: number; visitors: number };
-  series: Array<{
-    day: string;
-    names: Record<string, { events: number; visitors: number }>;
-  }>;
-  dimensions: Record<string, Row[]>;
-}
-
-const PANELS: Array<{ dim: string; title: string }> = [
+const PANELS: Array<{ dim: Dimension; title: string }> = [
   { dim: "name", title: "Events" },
   { dim: "path", title: "Pages" },
   { dim: "ref", title: "Sources" },
