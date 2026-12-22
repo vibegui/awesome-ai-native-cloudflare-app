@@ -25,13 +25,26 @@ export interface Note {
   created_at: number;
 }
 
+// Tool results the UI renders. The client imports these types, so changing a
+// shape here fails `bun run check` in every view that uses it.
+export interface StatusResult {
+  ok: boolean;
+  notes: number;
+  whatsappConfigured: boolean;
+  llmConfigured: boolean;
+}
+
+export interface NotesResult {
+  notes: Note[];
+}
+
 const APP_TOOLS: ToolDef[] = [
   {
     name: "get_status",
     description: "Health snapshot: note count and which integrations are configured.",
     inputSchema: { type: "object", properties: {} },
     _meta: { ui: { resourceUri: "ui://app/dashboard" } },
-    async execute(env) {
+    async execute(env): Promise<StatusResult> {
       const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM notes").first<{ n: number }>();
       return {
         ok: true,
@@ -46,7 +59,7 @@ const APP_TOOLS: ToolDef[] = [
     description: "List the most recent notes (newest first, max 50).",
     inputSchema: { type: "object", properties: {} },
     _meta: { ui: { resourceUri: "ui://app/dashboard" } },
-    async execute(env) {
+    async execute(env): Promise<NotesResult> {
       const { results } = await env.DB.prepare(
         "SELECT id, title, body, created_at FROM notes ORDER BY created_at DESC LIMIT 50",
       ).all<Note>();

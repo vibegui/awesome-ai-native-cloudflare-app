@@ -1,10 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useCallTool, useMcpState } from "../context";
-import type { Note, StatusResult } from "../types";
-
-interface NotesResult {
-  notes: Note[];
-}
+import type { Note, NotesResult, StatusResult } from "~/mcp/tools";
 
 export function DashboardView() {
   const callTool = useCallTool();
